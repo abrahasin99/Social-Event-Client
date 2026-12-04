@@ -1,0 +1,248 @@
+"use client";
+
+import {
+  useEffect,
+  useState,
+} from "react";
+
+import {
+  useParams,
+  useRouter,
+} from "next/navigation";
+
+import Link from "next/link";
+
+import {
+  CalendarDays,
+  MapPin,
+  Users,
+  ArrowLeft,
+} from "lucide-react";
+
+import { toast } from "sonner";
+
+import { api } from "@/lib/api";
+
+import { authClient } from "@/lib/auth-client";
+
+import type {
+  SocialEvent,
+} from "@/types/event";
+
+import {
+  formatEventDate,
+} from "@/lib/utils";
+
+export default function EventDetailsPage() {
+  const params = useParams<{ id: string }>();
+
+  const router = useRouter();
+
+  const { data: session } =
+    authClient.useSession();
+
+  const [event, setEvent] =
+    useState<SocialEvent | null>(null);
+
+  const [loading, setLoading] =
+    useState(true);
+
+  const [joining, setJoining] =
+    useState(false);
+
+  useEffect(() => {
+    api
+      .getEvent(params.id)
+      .then(setEvent)
+      .catch((err: Error) =>
+        toast.error(err.message)
+      )
+      .finally(() => setLoading(false));
+  }, [params.id]);
+
+  async function join() {
+    if (!session?.user) {
+      router.push("/sign-in");
+      return;
+    }
+
+    setJoining(true);
+
+    try {
+      await api.joinEvent(params.id);
+
+      toast.success(
+        "You joined this event!"
+      );
+
+      const updated = await api.getEvent(
+        params.id
+      );
+
+      setEvent(updated);
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Could not join event."
+      );
+    } finally {
+      setJoining(false);
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="site-container min-h-[60vh] py-20">
+        <div className="h-80 animate-pulse rounded-3xl bg-slate-100 dark:bg-slate-800" />
+      </div>
+    );
+  }
+
+  if (!event) {
+    return (
+      <div className="site-container py-24 text-center">
+
+        <h1 className="text-3xl font-black">
+          Event not found
+        </h1>
+
+        <Link
+          href="/upcoming-events"
+          className="button-lime mt-6"
+        >
+          Browse events
+        </Link>
+
+      </div>
+    );
+  }
+
+  return (
+    <section className="site-container max-w-5xl py-12">
+
+      <Link
+        href="/upcoming-events"
+        className="inline-flex items-center gap-2 text-sm font-bold text-slate-500"
+      >
+        <ArrowLeft size={16} />
+        Back to events
+      </Link>
+
+      <div className="mt-6 overflow-hidden rounded-[2rem] border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+
+        {/* Image */}
+
+        <div className="h-64 bg-lime-pale sm:h-96">
+
+          {event.imageUrl ? (
+            <img
+              src={event.imageUrl}
+              alt={event.title}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <div className="grid h-full place-items-center text-7xl">
+              🌱
+            </div>
+          )}
+
+        </div>
+
+        <div className="grid gap-10 p-6 sm:p-10 md:grid-cols-[1fr_280px]">
+
+          {/* Event information */}
+
+          <div>
+
+            <span className="rounded-full bg-lime px-3 py-1 text-xs font-bold text-slate-950">
+              Community initiative
+            </span>
+
+            <h1 className="mt-5 text-3xl font-black tracking-tight sm:text-4xl">
+              {event.title}
+            </h1>
+
+            <p className="mt-5 whitespace-pre-wrap leading-8 text-slate-600 dark:text-slate-300">
+              {event.description}
+            </p>
+
+            <div className="mt-8 grid gap-4 sm:grid-cols-2">
+
+              <p className="flex items-center gap-3 text-sm">
+                <CalendarDays className="text-lime-700 dark:text-lime" />
+                {formatEventDate(event.date)}
+              </p>
+
+              <p className="flex items-center gap-3 text-sm">
+                <MapPin className="text-lime-700 dark:text-lime" />
+                {[
+                  event.area,
+                  event.location,
+                  event.city,
+                ]
+                  .filter(Boolean)
+                  .join(", ")}
+              </p>
+
+              <p className="flex items-center gap-3 text-sm">
+                <Users className="text-lime-700 dark:text-lime" />
+                {event.joinedCount ?? 0} people joined
+              </p>
+
+            </div>
+
+          </div>
+
+          {/* Join card */}
+
+          <aside className="h-fit rounded-2xl bg-slate-50 p-5 dark:bg-slate-800">
+
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              Organized by
+            </p>
+
+            <p className="mt-2 font-bold">
+              {event.organizerName ||
+                "Community organizer"}
+            </p>
+
+            <p className="mt-5 text-sm text-slate-500">
+              {event.capacity
+                ? `${event.capacity} volunteer spots`
+                : "Everyone is welcome"}
+            </p>
+
+            <button
+              disabled={
+                joining ||
+                event.isJoined ||
+                event.organizerEmail ===
+                  session?.user?.email
+              }
+              onClick={join}
+              className="button-lime mt-5 w-full disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {joining
+                ? "Joining..."
+                : event.isJoined
+                ? "Already joined"
+                : event.organizerEmail ===
+                  session?.user?.email
+                ? "You're the organizer"
+                : "Join this event"}
+            </button>
+
+            {!session?.user && (
+              <p className="mt-3 text-center text-xs text-slate-500">
+                Sign in to join this event.
+              </p>
+            )}
+
+          </aside>
+
+        </div>
+      </div>
+    </section>
+  );
+}
