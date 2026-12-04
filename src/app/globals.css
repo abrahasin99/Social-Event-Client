@@ -1,26 +1,238 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --lime: #C7F701;
+  --lemon: #E4F600;
+  --ink: #111827;
+  --navy: #000080;
+  --paper: #F9FAFB;
+  --pale-lime: #F6FFD8;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* {
+  box-sizing: border-box;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.dark body {
+  background: #080d18;
+  color: #f8fafc;
+}
+
+/* Container */
+
+.site-container {
+  width: min(1180px, calc(100% - 40px));
+  margin-inline: auto;
+}
+
+/* Brand colors */
+
+.bg-lime {
+  background-color: var(--lime);
+}
+
+.text-lime {
+  color: var(--lime);
+}
+
+.bg-lime-pale {
+  background-color: var(--pale-lime);
+}
+
+/* Buttons */
+
+.button-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  border-radius: 999px;
+  background: #111827;
+  color: white;
+  padding: .9rem 1.4rem;
+  font-weight: 750;
+  transition: .2s;
+}
+
+.button-dark:hover {
+  background: var(--lime);
+  color: #111827;
+}
+
+.button-lime {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  border-radius: 999px;
+  background: var(--lime);
+  color: #111827;
+  padding: .9rem 1.4rem;
+  font-weight: 800;
+  transition: .2s;
+}
+
+.button-lime:hover {
+  background: var(--lemon);
+  transform: translateY(-1px);
+}
+
+/* Theme toggle */
+
+.icon-button {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 50%;
+  color: #334155;
+  transition: .2s;
+}
+
+.icon-button:hover {
+  background: #f1f5f9;
+}
+
+.dark .icon-button {
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+.dark .icon-button:hover {
+  background: #1e293b;
+}
+
+/* Navigation */
+
+.nav-link {
+  color: #64748b;
+  font-size: 14px;
+  font-weight: 650;
+  transition: .2s;
+}
+
+.nav-link:hover,
+.nav-link-active {
+  color: #111827;
+}
+
+.dark .nav-link:hover,
+.dark .nav-link-active {
+  color: #C7F701;
+}
+
+/* Dropdown */
+
+.dropdown-link {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  border-radius: .75rem;
+  padding: .7rem .8rem;
+  color: #475569;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dropdown-link:hover {
+  background: #f1f5f9;
+  color: #111827;
+}
+
+.dark .dropdown-link {
+  color: #cbd5e1;
+}
+
+.dark .dropdown-link:hover {
+  background: #1e293b;
+  color: white;
+}
+
+/* Social links */
+
+.social-link {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid #334155;
+  border-radius: 50%;
+  transition: .2s;
+}
+
+.social-link:hover {
+  background: var(--lime);
+  color: #111827;
+  border-color: var(--lime);
+}
+
+/* Section headings */
+
+.section-kicker {
+  color: #668000;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+
+.section-title {
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -.04em;
+}
+
+.dark .section-kicker {
+  color: var(--lime);
+}
+
+/* Form labels */
+
+.field-label {
+  display: block;
+  margin-bottom: .5rem;
+  font-size: .875rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.dark .field-label {
+  color: #e2e8f0;
+}
+
+/* Form controls */
+
+.form-control {
+  width: 100%;
+  border: 1px solid #d1d5db;
+  border-radius: 14px;
+  background: white;
+  padding: .85rem 1rem;
+  color: #111827;
+  outline: none;
+  transition: .2s;
+}
+
+.form-control:focus {
+  border-color: #84a900;
+  box-shadow: 0 0 0 3px rgb(199 247 1 / 22%);
+}
+
+.dark .form-control {
+  border-color: #334155;
+  background: #111827;
+  color: #f8fafc;
 }
