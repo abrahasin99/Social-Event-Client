@@ -1,4 +1,4 @@
-import { EventGrid } from "@/components/event-grid";
+import { EventGrid } from "@/components/Event-grid";
 
 export default function UpcomingEventsPage() {
   return (

@@ -13,11 +13,11 @@ import type {
 
 import {
   EventCard,
-} from "@/components/event-card";
+} from "@/components/Event-card";
 
 import {
   SkeletonCard,
-} from "@/components/skeleton-card";
+} from "@/components/Skeleton-card";
 
 import {
   CalendarX,

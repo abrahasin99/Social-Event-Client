@@ -19,7 +19,7 @@ import {
   ListChecks,
 } from "lucide-react";
 
-import { ThemeToggle } from "@/components/theme-toggle";
+import { ThemeToggle } from "@/components/Theme-toggle";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "sonner";
 

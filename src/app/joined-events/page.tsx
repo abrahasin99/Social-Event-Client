@@ -22,7 +22,7 @@ import type {
 
 import {
   EventCard,
-} from "@/components/event-card";
+} from "@/components/Event-card";
 
 export default function JoinedEventsPage() {
   const {
