@@ -7,13 +7,14 @@ import {
 
 import Link from "next/link";
 
-import { useRouter } from "next/navigation";
+import {
+  useParams,
+  useRouter,
+} from "next/navigation";
 
 import {
-  CalendarDays,
-  Pencil,
-  Trash2,
-  Plus,
+  ArrowLeft,
+  Save,
 } from "lucide-react";
 
 import { toast } from "sonner";
@@ -22,14 +23,18 @@ import { api } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 
 import type {
+  CreateEventPayload,
   SocialEvent,
 } from "@/types/event";
 
 import {
-  formatEventDate,
+  toDateTimeLocal,
 } from "@/lib/utils";
 
-export default function ManageEventsPage() {
+export default function EditEventPage() {
+  const params =
+    useParams<{ id: string }>();
+
   const router = useRouter();
 
   const {
@@ -37,65 +42,125 @@ export default function ManageEventsPage() {
     isPending,
   } = authClient.useSession();
 
-  const [events, setEvents] =
-    useState<SocialEvent[]>([]);
+  const [event, setEvent] =
+    useState<SocialEvent | null>(null);
+
+  const [form, setForm] =
+    useState<CreateEventPayload | null>(null);
 
   const [loading, setLoading] =
     useState(true);
 
-  const [deleting, setDeleting] =
-    useState<string | null>(null);
+  const [saving, setSaving] =
+    useState(false);
 
   useEffect(() => {
-    if (!session?.user?.email) {
-      if (!isPending) {
-        setLoading(false);
-      }
-      return;
-    }
-
     api
-      .getMyEvents(session.user.email)
-      .then(setEvents)
-      .catch((e: Error) =>
-        toast.error(e.message)
+      .getEvent(params.id)
+      .then((data) => {
+        setEvent(data);
+
+        setForm({
+          title: data.title,
+          description: data.description,
+          location: data.location,
+          area: data.area || "",
+          city: data.city || "",
+          date: toDateTimeLocal(data.date),
+          imageUrl: data.imageUrl || "",
+          capacity: data.capacity,
+        });
+      })
+      .catch((error: Error) =>
+        toast.error(error.message)
       )
       .finally(() => setLoading(false));
 
-  }, [session?.user?.email, isPending]);
+  }, [params.id]);
 
-  async function remove(id: string) {
+  function update<K extends keyof CreateEventPayload>(
+    key: K,
+    value: CreateEventPayload[K]
+  ) {
+    setForm((current) =>
+      current
+        ? {
+            ...current,
+            [key]: value,
+          }
+        : current
+    );
+  }
+
+  async function submit(
+    e: React.FormEvent<HTMLFormElement>
+  ) {
+    e.preventDefault();
+
+    if (!form) return;
+
     if (
-      !window.confirm(
-        "Delete this event? This action cannot be undone."
-      )
+      !form.title?.trim() ||
+      !form.description?.trim() ||
+      !form.location?.trim() ||
+      !form.date
     ) {
+      toast.error(
+        "Please complete all required fields."
+      );
       return;
     }
 
-    setDeleting(id);
+    if (
+      new Date(form.date).getTime() <= Date.now()
+    ) {
+      toast.error(
+        "Choose a future date and time."
+      );
+      return;
+    }
+
+    setSaving(true);
 
     try {
-      await api.deleteEvent(id);
+      await api.updateEvent(params.id, {
+        ...form,
+        title: form.title.trim(),
+        description: form.description.trim(),
+        location: form.location.trim(),
+        date: new Date(form.date).toISOString(),
+        capacity: form.capacity
+          ? Number(form.capacity)
+          : null,
+      });
 
-      setEvents((current) =>
-        current.filter((e) => e._id !== id)
+      toast.success(
+        "Event updated successfully."
       );
 
-      toast.success("Event deleted.");
+      router.push("/manage-events");
+      router.refresh();
 
-    } catch (e) {
+    } catch (error) {
       toast.error(
-        e instanceof Error
-          ? e.message
-          : "Delete failed."
+        error instanceof Error
+          ? error.message
+          : "Unable to update event."
       );
     } finally {
-      setDeleting(null);
+      setSaving(false);
     }
   }
 
-  if (!isPending && !session?.user) {
+  if (isPending || loading) {
+    return (
+      <div className="site-container min-h-[60vh] py-20">
+        <div className="h-80 animate-pulse rounded-3xl bg-slate-100 dark:bg-slate-800" />
+      </div>
+    );
+  }
+
+  if (!session?.user) {
     return (
       <div className="site-container py-24 text-center">
 
@@ -114,131 +179,256 @@ export default function ManageEventsPage() {
     );
   }
 
-  return (
-    <section className="site-container min-h-[65vh] py-14">
+  if (!event || !form) {
+    return (
+      <div className="site-container py-24 text-center">
 
-      {/* Header */}
-
-      <div className="flex flex-wrap items-end justify-between gap-4">
-
-        <div>
-
-          <p className="text-xs font-black uppercase tracking-[.2em] text-lime-800 dark:text-lime">
-            Your initiatives
-          </p>
-
-          <h1 className="mt-3 text-4xl font-black">
-            Manage events
-          </h1>
-
-          <p className="mt-2 text-sm text-slate-500">
-            Update or remove events you have created.
-          </p>
-
-        </div>
+        <h1 className="text-3xl font-black">
+          Event not found
+        </h1>
 
         <Link
-          href="/create-event"
-          className="button-lime"
+          href="/manage-events"
+          className="button-lime mt-5"
         >
-          <Plus size={17} />
-          Create event
+          Back to events
         </Link>
 
       </div>
+    );
+  }
 
-      {/* Loading */}
+  if (
+    event.organizerEmail !== session.user.email
+  ) {
+    return (
+      <div className="site-container py-24 text-center">
 
-      {loading ? (
-        <div className="mt-10 h-48 animate-pulse rounded-3xl bg-slate-100 dark:bg-slate-800" />
-      ) : !events.length ? (
+        <h1 className="text-3xl font-black">
+          You cannot edit this event
+        </h1>
 
-        /* Empty state */
+        <Link
+          href="/manage-events"
+          className="button-lime mt-5"
+        >
+          Back to your events
+        </Link>
 
-        <div className="mt-10 rounded-3xl border border-dashed border-slate-300 p-12 text-center dark:border-slate-700">
+      </div>
+    );
+  }
 
-          <CalendarDays
-            className="mx-auto text-slate-400"
-            size={34}
-          />
+  return (
+    <section className="site-container max-w-3xl py-12">
 
-          <h2 className="mt-4 text-xl font-bold">
-            You haven't created an event yet
-          </h2>
+      <Link
+        href="/manage-events"
+        className="inline-flex items-center gap-2 text-sm font-bold text-slate-500"
+      >
+        <ArrowLeft size={16} />
+        Back to manage events
+      </Link>
 
-          <Link
-            href="/create-event"
-            className="button-dark mt-5"
-          >
-            Create your first event
-          </Link>
+      <form
+        onSubmit={submit}
+        className="mt-7 rounded-[2rem] border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/5 dark:border-slate-800 dark:bg-slate-900 sm:p-9"
+      >
 
-        </div>
+        <p className="text-xs font-black uppercase tracking-[.2em] text-lime-800 dark:text-lime">
+          Update your initiative
+        </p>
 
-      ) : (
+        <h1 className="mt-3 text-3xl font-black">
+          Edit event
+        </h1>
 
-        /* Event list */
+        <div className="mt-7 space-y-5">
 
-        <div className="mt-9 space-y-4">
-
-          {events.map((event) => (
-            <article
-              key={event._id}
-              className="flex flex-col justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center"
+          <div>
+            <label
+              className="field-label"
+              htmlFor="title"
             >
+              Event title *
+            </label>
 
-              <div className="min-w-0">
+            <input
+              id="title"
+              className="form-control"
+              value={form.title}
+              onChange={(e) =>
+                update("title", e.target.value)
+              }
+              required
+              maxLength={100}
+            />
+          </div>
 
-                <h2 className="truncate text-lg font-extrabold">
-                  {event.title}
-                </h2>
+          <div>
+            <label
+              className="field-label"
+              htmlFor="description"
+            >
+              Description *
+            </label>
 
-                <p className="mt-2 text-sm text-slate-500">
-                  {event.location}
-                  {" · "}
-                  {formatEventDate(event.date)}
-                </p>
+            <textarea
+              id="description"
+              className="form-control min-h-32"
+              value={form.description}
+              onChange={(e) =>
+                update("description", e.target.value)
+              }
+              required
+              maxLength={2000}
+            />
+          </div>
 
-              </div>
+          <div className="grid gap-5 sm:grid-cols-2">
 
-              <div className="flex shrink-0 gap-2">
+            <div>
+              <label
+                className="field-label"
+                htmlFor="area"
+              >
+                Area
+              </label>
 
-                <Link
-                  href={`/events/${event._id}`}
-                  className="rounded-full border border-slate-200 px-4 py-2 text-sm font-bold dark:border-slate-700"
-                >
-                  View
-                </Link>
+              <input
+                id="area"
+                className="form-control"
+                value={form.area || ""}
+                onChange={(e) =>
+                  update("area", e.target.value)
+                }
+              />
+            </div>
 
-                <button
-                  onClick={() =>
-                    router.push(
-                      `/manage-events/${event._id}/edit`
-                    )
-                  }
-                  className="rounded-full border border-slate-200 p-2.5 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
-                  aria-label="Edit event"
-                >
-                  <Pencil size={16} />
-                </button>
+            <div>
+              <label
+                className="field-label"
+                htmlFor="city"
+              >
+                City
+              </label>
 
-                <button
-                  disabled={deleting === event._id}
-                  onClick={() => remove(event._id)}
-                  className="rounded-full border border-rose-200 p-2.5 text-rose-600 hover:bg-rose-50 disabled:opacity-50"
-                  aria-label="Delete event"
-                >
-                  <Trash2 size={16} />
-                </button>
+              <input
+                id="city"
+                className="form-control"
+                value={form.city || ""}
+                onChange={(e) =>
+                  update("city", e.target.value)
+                }
+              />
+            </div>
 
-              </div>
+          </div>
 
-            </article>
-          ))}
+          <div>
+            <label
+              className="field-label"
+              htmlFor="location"
+            >
+              Venue / location *
+            </label>
+
+            <input
+              id="location"
+              className="form-control"
+              value={form.location}
+              onChange={(e) =>
+                update("location", e.target.value)
+              }
+              required
+            />
+          </div>
+
+          <div className="grid gap-5 sm:grid-cols-2">
+
+            <div>
+              <label
+                className="field-label"
+                htmlFor="date"
+              >
+                Date and time *
+              </label>
+
+              <input
+                id="date"
+                type="datetime-local"
+                className="form-control"
+                min={new Date(
+                  Date.now() + 60000
+                ).toISOString().slice(0, 16)}
+                value={form.date}
+                onChange={(e) =>
+                  update("date", e.target.value)
+                }
+                required
+              />
+            </div>
+
+            <div>
+              <label
+                className="field-label"
+                htmlFor="capacity"
+              >
+                Volunteer capacity
+              </label>
+
+              <input
+                id="capacity"
+                type="number"
+                min="1"
+                className="form-control"
+                value={form.capacity ?? ""}
+                onChange={(e) =>
+                  update(
+                    "capacity",
+                    e.target.value
+                      ? Number(e.target.value)
+                      : null
+                  )
+                }
+              />
+            </div>
+
+          </div>
+
+          <div>
+            <label
+              className="field-label"
+              htmlFor="imageUrl"
+            >
+              Cover image URL
+            </label>
+
+            <input
+              id="imageUrl"
+              type="url"
+              className="form-control"
+              value={form.imageUrl || ""}
+              onChange={(e) =>
+                update("imageUrl", e.target.value)
+              }
+            />
+          </div>
 
         </div>
-      )}
 
+        <button
+          disabled={saving}
+          className="button-lime mt-8 w-full disabled:opacity-60"
+        >
+          {saving
+            ? "Saving..."
+            : "Save changes"}
+
+          <Save size={17} />
+        </button>
+
+      </form>
     </section>
   );
 }
