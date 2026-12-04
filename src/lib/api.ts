@@ -3,6 +3,7 @@ import type {
   SocialEvent,
   UpdateEventPayload,
 } from "@/types/event";
+import { authClient } from "@/lib/auth-client";
 
 const API_URL = (
   process.env.NEXT_PUBLIC_API_URL ||
@@ -15,24 +16,13 @@ type ApiOptions = RequestInit & {
 
 async function getBearerToken(): Promise<string | null> {
   try {
-    const response = await fetch(
-      `${
-        process.env.NEXT_PUBLIC_APP_URL ||
-        window.location.origin
-      }/api/auth/token`,
-      {
-        credentials: "include",
-        cache: "no-store",
-      }
-    );
+    const { data, error } = await authClient.token();
 
-    if (!response.ok) return null;
+    if (error) {
+      return null;
+    }
 
-    const data = (await response.json()) as {
-      token?: string;
-    };
-
-    return data.token ?? null;
+    return data?.token ?? null;
   } catch {
     return null;
   }

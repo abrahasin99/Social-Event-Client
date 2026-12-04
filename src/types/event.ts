@@ -1,3 +1,4 @@
+
 export interface EventMember {
   name: string;
   joinedAt: string;
@@ -8,6 +9,7 @@ export interface SocialEvent {
 
   title: string;
   description: string;
+  category?: string;
 
   location: string;
   area?: string;
@@ -33,8 +35,9 @@ export interface SocialEvent {
 export interface CreateEventPayload {
   title: string;
   description: string;
-  location: string;
+  category?: string;
 
+  location: string;
   area?: string;
   city?: string;
 
@@ -43,5 +46,16 @@ export interface CreateEventPayload {
   capacity?: number | null;
 }
 
-export type UpdateEventPayload =
-  Partial<CreateEventPayload>;
+export type UpdateEventPayload = Partial<CreateEventPayload>;
+
+export interface EventCardProps {
+  event: SocialEvent;
+  past?: boolean;
+}
+
+export interface EventGridProps {
+  status?: "upcoming" | "past";
+  limit?: number;
+  category?: string;
+}
+

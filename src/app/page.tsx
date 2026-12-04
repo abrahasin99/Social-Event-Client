@@ -29,7 +29,32 @@ const values = [
   },
 ];
 
-export default function HomePage() {
+// Keep this identical to the list in your create-event form
+const EVENT_CATEGORIES = [
+  "Donation",
+  "Clean-up",
+  "Plantation",
+  "Winter relief",
+  "Health camp",
+  "Blood donation",
+  "Food distribution",
+  "Education",
+  "Other",
+];
+
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ category?: string }>;
+}) {
+  const params = (await searchParams) ?? {};
+
+  const activeCategory = EVENT_CATEGORIES.includes(
+    params.category ?? ""
+  )
+    ? params.category
+    : undefined;
+
   return (
     <>
 
@@ -225,11 +250,14 @@ export default function HomePage() {
 
       {/* UPCOMING EVENTS */}
 
-      <section className="bg-[#f1f5e8] py-20 dark:bg-slate-900/60">
+      <section
+        id="upcoming"
+        className="scroll-mt-20 bg-[#f1f5e8] py-20 dark:bg-slate-900/60"
+      >
 
         <div className="site-container">
 
-          <div className="mb-9 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
 
             <div>
 
@@ -257,9 +285,50 @@ export default function HomePage() {
 
           </div>
 
+          {/* Category filter */}
+
+          <div
+            className="-mx-1 mb-8 flex gap-2 overflow-x-auto px-1 pb-2"
+            role="tablist"
+            aria-label="Filter events by category"
+          >
+
+            {["All", ...EVENT_CATEGORIES].map((category) => {
+              const isActive =
+                category === "All"
+                  ? !activeCategory
+                  : activeCategory === category;
+
+              const href =
+                category === "All"
+                  ? "/#upcoming"
+                  : `/?category=${encodeURIComponent(category)}#upcoming`;
+
+              return (
+                <Link
+                  key={category}
+                  href={href}
+                  scroll={false}
+                  role="tab"
+                  aria-selected={isActive}
+                  className={
+                    isActive
+                      ? "shrink-0 rounded-full bg-lime px-4 py-2 text-sm font-bold text-slate-950"
+                      : "shrink-0 rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-600 transition hover:border-lime hover:text-slate-950 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:text-white"
+                  }
+                >
+                  {category}
+                </Link>
+              );
+            })}
+
+          </div>
+
           <EventGrid
+            key={activeCategory ?? "all"}
             status="upcoming"
             limit={3}
+            category={activeCategory}
           />
 
         </div>
@@ -283,7 +352,7 @@ export default function HomePage() {
 
         <EventGrid
           status="past"
-          limit={3}
+          limit={6}
         />
 
       </section>

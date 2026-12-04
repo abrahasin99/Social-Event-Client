@@ -2,11 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { CiLogin, CiLogout } from "react-icons/ci";
 
-import {
-  usePathname,
-  useRouter,
-} from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 import {
   Menu,
@@ -30,10 +28,7 @@ export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
 
-  const {
-    data: session,
-    isPending,
-  } = authClient.useSession();
+  const { data: session, isPending } = authClient.useSession();
 
   const user = session?.user;
 
@@ -46,24 +41,15 @@ export function Navbar() {
       router.push("/");
       router.refresh();
     } catch {
-      toast.error(
-        "Unable to sign out. Please try again."
-      );
+      toast.error("Unable to sign out. Please try again.");
     }
   }
 
-  const navLink = (
-    href: string,
-    label: string
-  ) => (
+  const navLink = (href: string, label: string) => (
     <Link
       href={href}
       onClick={() => setMenuOpen(false)}
-      className={`nav-link ${
-        pathname === href
-          ? "nav-link-active"
-          : ""
-      }`}
+      className={`nav-link ${pathname === href ? "nav-link-active" : ""}`}
     >
       {label}
     </Link>
@@ -71,9 +57,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/90">
-
       <nav className="site-container flex h-[76px] items-center justify-between gap-4">
-
         {/* Logo */}
 
         <Link
@@ -87,9 +71,7 @@ export function Navbar() {
 
           <span className="text-lg font-black tracking-tight text-slate-950 dark:text-white">
             good
-            <span className="text-lime-700 dark:text-lime">
-              ground
-            </span>
+            <span className="text-lime-700 dark:text-lime">ground</span>
           </span>
         </Link>
 
@@ -97,16 +79,12 @@ export function Navbar() {
 
         <div className="hidden items-center gap-8 md:flex">
           {navLink("/", "Home")}
-          {navLink(
-            "/upcoming-events",
-            "Upcoming Events"
-          )}
+          {navLink("/upcoming-events", "Upcoming Events")}
         </div>
 
         {/* Desktop actions */}
 
         <div className="hidden items-center gap-2 md:flex">
-
           <ThemeToggle />
 
           {!isPending && user ? (
@@ -114,11 +92,8 @@ export function Navbar() {
               {/* Profile dropdown */}
 
               <div className="relative">
-
                 <button
-                  onClick={() =>
-                    setProfileOpen(!profileOpen)
-                  }
+                  onClick={() => setProfileOpen(!profileOpen)}
                   className="flex items-center gap-2 rounded-full border border-slate-200 p-1.5 pr-3 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-900"
                 >
                   {user.image ? (
@@ -142,11 +117,8 @@ export function Navbar() {
 
                 {profileOpen && (
                   <div className="absolute right-0 top-12 w-64 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
-
                     <div className="border-b border-slate-100 px-3 py-3 dark:border-slate-800">
-                      <p className="truncate text-sm font-bold">
-                        {user.name}
-                      </p>
+                      <p className="truncate text-sm font-bold">{user.name}</p>
 
                       <p className="truncate text-xs text-slate-500">
                         {user.email}
@@ -154,9 +126,7 @@ export function Navbar() {
                     </div>
 
                     <Link
-                      onClick={() =>
-                        setProfileOpen(false)
-                      }
+                      onClick={() => setProfileOpen(false)}
                       className="dropdown-link"
                       href="/create-event"
                     >
@@ -165,9 +135,7 @@ export function Navbar() {
                     </Link>
 
                     <Link
-                      onClick={() =>
-                        setProfileOpen(false)
-                      }
+                      onClick={() => setProfileOpen(false)}
                       className="dropdown-link"
                       href="/manage-events"
                     >
@@ -176,9 +144,7 @@ export function Navbar() {
                     </Link>
 
                     <Link
-                      onClick={() =>
-                        setProfileOpen(false)
-                      }
+                      onClick={() => setProfileOpen(false)}
                       className="dropdown-link"
                       href="/joined-events"
                     >
@@ -202,16 +168,12 @@ export function Navbar() {
               <button
                 onClick={signOut}
                 className="button-dark !px-4 !py-2.5 text-sm"
-              >
-                Logout
+              ><CiLogout />Logout
               </button>
             </>
           ) : !isPending ? (
-            <Link
-              href="/sign-in"
-              className="button-dark !px-5 !py-2.5 text-sm"
-            >
-              Sign In / Sign Up
+            <Link href="/sign-in" className="button-dark !px-5 !py-2.5 text-sm">
+              <CiLogin /> Login
             </Link>
           ) : (
             <span className="h-10 w-28 animate-pulse rounded-full bg-slate-100 dark:bg-slate-800" />
@@ -221,7 +183,6 @@ export function Navbar() {
         {/* Mobile actions */}
 
         <div className="flex items-center gap-2 md:hidden">
-
           <ThemeToggle />
 
           {user && (
@@ -240,16 +201,10 @@ export function Navbar() {
 
           <button
             className="icon-button"
-            onClick={() =>
-              setMenuOpen(!menuOpen)
-            }
+            onClick={() => setMenuOpen(!menuOpen)}
             aria-label="Toggle menu"
           >
-            {menuOpen ? (
-              <X size={20} />
-            ) : (
-              <Menu size={20} />
-            )}
+            {menuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
       </nav>
@@ -258,59 +213,34 @@ export function Navbar() {
 
       {menuOpen && (
         <div className="border-t border-slate-200 bg-white px-5 py-5 dark:border-slate-800 dark:bg-slate-950 md:hidden">
-
           <div className="site-container flex flex-col items-start gap-4">
-
             {navLink("/", "Home")}
 
-            {navLink(
-              "/upcoming-events",
-              "Upcoming Events"
-            )}
+            {navLink("/upcoming-events", "Upcoming Events")}
 
             {user ? (
               <>
                 <div className="pt-2 text-sm">
-                  <p className="font-bold">
-                    {user.name}
-                  </p>
+                  <p className="font-bold">{user.name}</p>
 
-                  <p className="text-slate-500">
-                    {user.email}
-                  </p>
+                  <p className="text-slate-500">{user.email}</p>
                 </div>
 
-                {navLink(
-                  "/create-event",
-                  "Create Event"
-                )}
+                {navLink("/create-event", "Create Event")}
 
-                {navLink(
-                  "/manage-events",
-                  "Manage Events"
-                )}
+                {navLink("/manage-events", "Manage Events")}
 
-                {navLink(
-                  "/joined-events",
-                  "Joined Events"
-                )}
+                {navLink("/joined-events", "Joined Events")}
 
-                <button
-                  onClick={signOut}
-                  className="button-dark w-full"
-                >
+                <button onClick={signOut} className="button-dark w-full">
                   Logout
                 </button>
               </>
             ) : (
-              <Link
-                href="/sign-in"
-                className="button-dark w-full text-center"
-              >
-                Sign In / Sign Up
+              <Link href="/sign-in" className="button-dark w-full text-center">
+                Login
               </Link>
             )}
-
           </div>
         </div>
       )}

@@ -26,9 +26,11 @@ import {
 export function EventGrid({
   status = "upcoming",
   limit,
+  category,
 }: {
   status?: "upcoming" | "past";
   limit?: number;
+  category?: string;
 }) {
   const [events, setEvents] =
     useState<SocialEvent[]>([]);
@@ -42,14 +44,25 @@ export function EventGrid({
   useEffect(() => {
     let active = true;
 
+    setLoading(true);
+    setError("");
+
     api
       .getEvents(status)
       .then((data) => {
         if (active) {
+          // Filter by category first, then apply the limit
+          const filtered = category
+            ? data.filter(
+                (event) =>
+                  event.category === category
+              )
+            : data;
+
           setEvents(
             limit
-              ? data.slice(0, limit)
-              : data
+              ? filtered.slice(0, limit)
+              : filtered
           );
         }
       })
@@ -67,7 +80,7 @@ export function EventGrid({
     return () => {
       active = false;
     };
-  }, [status, limit]);
+  }, [status, limit, category]);
 
   if (loading) {
     return (
@@ -100,7 +113,9 @@ export function EventGrid({
         />
 
         <h3 className="mt-4 text-lg font-bold">
-          No {status} events yet
+          {category
+            ? `No ${status} ${category.toLowerCase()} events yet`
+            : `No ${status} events yet`}
         </h3>
 
         <p className="mt-2 text-sm text-slate-500">

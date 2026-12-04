@@ -11,6 +11,7 @@ import {
   ImagePlus,
   Users,
   Send,
+  Tag,
 } from "lucide-react";
 
 import { toast } from "sonner";
@@ -21,6 +22,21 @@ import { authClient } from "@/lib/auth-client";
 import type {
   CreateEventPayload,
 } from "@/types/event";
+
+const EVENT_CATEGORIES = [
+  "Donation",
+  "Clean-up",
+  "Plantation",
+  "Winter relief",
+  "Health camp",
+  "Blood donation",
+  "Food distribution",
+  "Education",
+  "Other",
+];
+
+// Inline padding so it always beats the padding set in `.form-control`
+const withIcon = { paddingLeft: "2.75rem" };
 
 export default function CreateEventPage() {
   const router = useRouter();
@@ -37,6 +53,7 @@ export default function CreateEventPage() {
     useState<CreateEventPayload>({
       title: "",
       description: "",
+      category: "",
       location: "",
       area: "",
       city: "Dhaka",
@@ -93,6 +110,7 @@ export default function CreateEventPage() {
     if (
       !form.title.trim() ||
       !form.description.trim() ||
+      !form.category ||
       !form.location.trim() ||
       !form.date
     ) {
@@ -118,6 +136,7 @@ export default function CreateEventPage() {
         ...form,
         title: form.title.trim(),
         description: form.description.trim(),
+        category: form.category,
         location: form.location.trim(),
         capacity: form.capacity
           ? Number(form.capacity)
@@ -246,6 +265,47 @@ export default function CreateEventPage() {
               />
             </div>
 
+            {/* Category */}
+
+            <div>
+              <label
+                className="field-label"
+                htmlFor="category"
+              >
+                Event category *
+              </label>
+
+              <div className="relative">
+
+                <Tag
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                  size={17}
+                />
+
+                <select
+                  id="category"
+                  className="form-control"
+                  style={withIcon}
+                  value={form.category}
+                  onChange={(e) =>
+                    update("category", e.target.value)
+                  }
+                  required
+                >
+                  <option value="" disabled>
+                    Select a category
+                  </option>
+
+                  {EVENT_CATEGORIES.map((category) => (
+                    <option key={category} value={category}>
+                      {category}
+                    </option>
+                  ))}
+                </select>
+
+              </div>
+            </div>
+
             {/* Description */}
 
             <div>
@@ -332,7 +392,8 @@ export default function CreateEventPage() {
 
                 <input
                   id="location"
-                  className="form-control pl-11"
+                  className="form-control"
+                  style={withIcon}
                   placeholder="Community center, road, landmark..."
                   value={form.location}
                   onChange={(e) =>
@@ -369,7 +430,8 @@ export default function CreateEventPage() {
                     min={new Date(
                       Date.now() + 60000
                     ).toISOString().slice(0, 16)}
-                    className="form-control pl-11"
+                    className="form-control"
+                    style={withIcon}
                     value={form.date}
                     onChange={(e) =>
                       update("date", e.target.value)
@@ -399,7 +461,8 @@ export default function CreateEventPage() {
                     id="capacity"
                     type="number"
                     min="1"
-                    className="form-control pl-11"
+                    className="form-control"
+                    style={withIcon}
                     placeholder="No limit"
                     value={form.capacity ?? ""}
                     onChange={(e) =>
@@ -438,7 +501,8 @@ export default function CreateEventPage() {
                 <input
                   id="imageUrl"
                   type="url"
-                  className="form-control pl-11"
+                  className="form-control"
+                  style={withIcon}
                   placeholder="https://example.com/event-image.jpg"
                   value={form.imageUrl}
                   onChange={(e) =>

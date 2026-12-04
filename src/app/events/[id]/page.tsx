@@ -17,6 +17,7 @@ import {
   MapPin,
   Users,
   ArrowLeft,
+  Trash2,
 } from "lucide-react";
 
 import { toast } from "sonner";
@@ -50,6 +51,16 @@ export default function EventDetailsPage() {
   const [joining, setJoining] =
     useState(false);
 
+  const [confirmingRemove, setConfirmingRemove] =
+    useState(false);
+
+  const [removing, setRemoving] =
+    useState(false);
+
+  const userEmail = session?.user?.email;
+
+  // Refetch when the signed-in user changes, so isJoined is
+  // calculated for the current user and not for a signed-out visitor
   useEffect(() => {
     api
       .getEvent(params.id)
@@ -58,11 +69,19 @@ export default function EventDetailsPage() {
         toast.error(err.message)
       )
       .finally(() => setLoading(false));
-  }, [params.id]);
+  }, [params.id, userEmail]);
+
+  const isOrganizer =
+    !!session?.user?.email &&
+    event?.organizerEmail === session.user.email;
 
   async function join() {
     if (!session?.user) {
       router.push("/sign-in");
+      return;
+    }
+
+    if (joining || event?.isJoined) {
       return;
     }
 
@@ -79,15 +98,50 @@ export default function EventDetailsPage() {
         params.id
       );
 
-      setEvent(updated);
+      // Force isJoined to true even if the API doesn't return it
+      setEvent({ ...updated, isJoined: true });
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Could not join event.";
+
+      // If the server says we already joined, lock the button
+      if (/already/i.test(message)) {
+        setEvent((current) =>
+          current
+            ? { ...current, isJoined: true }
+            : current
+        );
+      }
+
+      toast.error(message);
+    } finally {
+      setJoining(false);
+    }
+  }
+
+  async function removeEvent() {
+    setRemoving(true);
+
+    try {
+      await api.deleteEvent(params.id);
+
+      toast.success(
+        "Your event has been removed."
+      );
+
+      router.push("/manage-events");
+      router.refresh();
     } catch (err) {
       toast.error(
         err instanceof Error
           ? err.message
-          : "Could not join event."
+          : "Could not remove event."
       );
-    } finally {
-      setJoining(false);
+
+      setRemoving(false);
+      setConfirmingRemove(false);
     }
   }
 
@@ -156,7 +210,7 @@ export default function EventDetailsPage() {
           <div>
 
             <span className="rounded-full bg-lime px-3 py-1 text-xs font-bold text-slate-950">
-              Community initiative
+              {event.category || "Community initiative"}
             </span>
 
             <h1 className="mt-5 text-3xl font-black tracking-tight sm:text-4xl">
@@ -217,8 +271,7 @@ export default function EventDetailsPage() {
               disabled={
                 joining ||
                 event.isJoined ||
-                event.organizerEmail ===
-                  session?.user?.email
+                isOrganizer
               }
               onClick={join}
               className="button-lime mt-5 w-full disabled:cursor-not-allowed disabled:opacity-50"
@@ -227,8 +280,7 @@ export default function EventDetailsPage() {
                 ? "Joining..."
                 : event.isJoined
                 ? "Already joined"
-                : event.organizerEmail ===
-                  session?.user?.email
+                : isOrganizer
                 ? "You're the organizer"
                 : "Join this event"}
             </button>
@@ -237,6 +289,67 @@ export default function EventDetailsPage() {
               <p className="mt-3 text-center text-xs text-slate-500">
                 Sign in to join this event.
               </p>
+            )}
+
+            {/* Remove event (organizer only) */}
+
+            {isOrganizer && (
+              <div className="mt-5 border-t border-slate-200 pt-5 dark:border-slate-700">
+
+                {!confirmingRemove ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setConfirmingRemove(true)
+                    }
+                    className="flex w-full items-center justify-center gap-2 rounded-full border border-rose-300 px-4 py-3 text-sm font-bold text-rose-600 transition hover:bg-rose-50 dark:border-rose-500/50 dark:text-rose-400 dark:hover:bg-rose-500/10"
+                  >
+                    <Trash2 size={16} />
+                    Remove event
+                  </button>
+                ) : (
+                  <div>
+
+                    <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                      Remove this event?
+                    </p>
+
+                    <p className="mt-1 text-xs leading-5 text-slate-500">
+                      This permanently deletes the
+                      event for everyone who joined.
+                      You can't undo this.
+                    </p>
+
+                    <div className="mt-4 flex gap-2">
+
+                      <button
+                        type="button"
+                        onClick={removeEvent}
+                        disabled={removing}
+                        className="flex-1 rounded-full bg-rose-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        {removing
+                          ? "Removing..."
+                          : "Yes, remove"}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setConfirmingRemove(false)
+                        }
+                        disabled={removing}
+                        className="flex-1 rounded-full border border-slate-300 px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-white disabled:opacity-60 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700"
+                      >
+                        Cancel
+                      </button>
+
+                    </div>
+
+                  </div>
+                )}
+
+              </div>
             )}
 
           </aside>

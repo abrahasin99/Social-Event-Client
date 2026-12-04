@@ -101,7 +101,7 @@ export function Newsletter() {
 
           <button
             disabled={loading}
-            className="flex shrink-0 items-center gap-2 rounded-full bg-slate-950 px-5 py-3 text-sm font-bold text-white disabled:opacity-60"
+            className="flex shrink-0 items-center gap-2 rounded-full bg-slate-950 px-5 py-3 text-sm font-bold text-white disabled:opacity-20"
           >
             {loading
               ? "Joining..."
