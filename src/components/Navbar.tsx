@@ -1,9 +1,9 @@
+
 "use client";
 
 import Link from "next/link";
 import { useState } from "react";
 import { CiLogin, CiLogout } from "react-icons/ci";
-
 import { usePathname, useRouter } from "next/navigation";
 
 import {
@@ -24,18 +24,37 @@ import { toast } from "sonner";
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [imageError, setImageError] = useState(false);
 
   const pathname = usePathname();
   const router = useRouter();
 
   const { data: session, isPending } = authClient.useSession();
-
   const user = session?.user;
+
+  const avatarFallback = (
+    <span className="grid h-full w-full place-items-center rounded-full bg-lime text-slate-950">
+      {user?.name?.charAt(0).toUpperCase() || <UserRound size={17} />}
+    </span>
+  );
+
+  const avatar = user?.image && !imageError ? (
+    <img
+      src={user.image}
+      alt={`${user.name || "User"}'s profile`}
+      className="h-full w-full rounded-full object-cover"
+      onError={() => setImageError(true)}
+    />
+  ) : (
+    avatarFallback
+  );
 
   async function signOut() {
     try {
       await authClient.signOut();
 
+      setProfileOpen(false);
+      setMenuOpen(false);
       toast.success("You have been signed out.");
 
       router.push("/");
@@ -58,6 +77,7 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/90">
       <nav className="site-container flex h-19 items-center justify-between gap-4">
+
         {/* Logo */}
 
         <Link
@@ -93,20 +113,14 @@ export function Navbar() {
 
               <div className="relative">
                 <button
+                  type="button"
                   onClick={() => setProfileOpen(!profileOpen)}
+                  aria-expanded={profileOpen}
                   className="flex items-center gap-2 rounded-full border border-slate-200 p-1.5 pr-3 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-900"
                 >
-                  {user.image ? (
-                    <img
-                      src={user.image}
-                      alt=""
-                      className="h-8 w-8 rounded-full object-cover"
-                    />
-                  ) : (
-                    <span className="grid h-8 w-8 place-items-center rounded-full bg-lime text-slate-950">
-                      <UserRound size={16} />
-                    </span>
-                  )}
+                  <span className="h-8 w-8 shrink-0 overflow-hidden rounded-full">
+                    {avatar}
+                  </span>
 
                   <span className="max-w-28 truncate text-sm font-semibold">
                     {user.name}
@@ -117,12 +131,21 @@ export function Navbar() {
 
                 {profileOpen && (
                   <div className="absolute right-0 top-12 w-64 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
-                    <div className="border-b border-slate-100 px-3 py-3 dark:border-slate-800">
-                      <p className="truncate text-sm font-bold">{user.name}</p>
 
-                      <p className="truncate text-xs text-slate-500">
-                        {user.email}
-                      </p>
+                    <div className="flex items-center gap-3 border-b border-slate-100 px-3 py-3 dark:border-slate-800">
+                      <span className="h-10 w-10 shrink-0 overflow-hidden rounded-full">
+                        {avatar}
+                      </span>
+
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold">
+                          {user.name}
+                        </p>
+
+                        <p className="truncate text-xs text-slate-500">
+                          {user.email}
+                        </p>
+                      </div>
                     </div>
 
                     <Link
@@ -168,12 +191,18 @@ export function Navbar() {
               <button
                 onClick={signOut}
                 className="button-dark px-4! py-2.5! text-sm"
-              ><CiLogout />Logout
+              >
+                <CiLogout />
+                Logout
               </button>
             </>
           ) : !isPending ? (
-            <Link href="/sign-in" className="button-dark px-5! py-2.5! text-sm">
-              <CiLogin /> Login
+            <Link
+              href="/sign-in"
+              className="button-dark px-5! py-2.5! text-sm"
+            >
+              <CiLogin />
+              Login
             </Link>
           ) : (
             <span className="h-10 w-28 animate-pulse rounded-full bg-slate-100 dark:bg-slate-800" />
@@ -186,16 +215,8 @@ export function Navbar() {
           <ThemeToggle />
 
           {user && (
-            <span className="grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-lime text-slate-950">
-              {user.image ? (
-                <img
-                  src={user.image}
-                  alt=""
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <UserRound size={17} />
-              )}
+            <span className="h-9 w-9 shrink-0 overflow-hidden rounded-full">
+              {avatar}
             </span>
           )}
 
@@ -214,30 +235,38 @@ export function Navbar() {
       {menuOpen && (
         <div className="border-t border-slate-200 bg-white px-5 py-5 dark:border-slate-800 dark:bg-slate-950 md:hidden">
           <div className="site-container flex flex-col items-start gap-4">
-            {navLink("/", "Home")}
 
+            {navLink("/", "Home")}
             {navLink("/upcoming-events", "Upcoming Events")}
 
             {user ? (
               <>
-                <div className="pt-2 text-sm">
-                  <p className="font-bold">{user.name}</p>
+                <div className="flex items-center gap-3 pt-2">
+                  <span className="h-10 w-10 shrink-0 overflow-hidden rounded-full">
+                    {avatar}
+                  </span>
 
-                  <p className="text-slate-500">{user.email}</p>
+                  <div className="min-w-0 text-sm">
+                    <p className="truncate font-bold">{user.name}</p>
+                    <p className="truncate text-slate-500">{user.email}</p>
+                  </div>
                 </div>
 
                 {navLink("/create-event", "Create Event")}
-
                 {navLink("/manage-events", "Manage Events")}
-
                 {navLink("/joined-events", "Joined Events")}
 
                 <button onClick={signOut} className="button-dark w-full">
+                  <CiLogout />
                   Logout
                 </button>
               </>
             ) : (
-              <Link href="/sign-in" className="button-dark w-full text-center">
+              <Link
+                href="/sign-in"
+                className="button-dark w-full text-center"
+              >
+                <CiLogin />
                 Login
               </Link>
             )}

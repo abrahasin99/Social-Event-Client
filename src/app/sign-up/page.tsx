@@ -35,6 +35,7 @@ export default function SignUpPage() {
 
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [photoURL, setPhotoURL] = useState("");
 
   const googleEnabled = process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true";
 
@@ -77,6 +78,7 @@ export default function SignUpPage() {
         name: name.trim(),
         email: email.trim().toLowerCase(),
         password,
+        image: photoURL.trim() || undefined,
         callbackURL: "/",
       });
 
@@ -294,6 +296,22 @@ export default function SignUpPage() {
                     required
                   />
                 </div>
+              </div>
+              {/* Profile Photo URL */}
+              <div>
+                <label htmlFor="photoURL" className="field-label">
+                  Profile photo URL{" "}
+                  <span className="text-slate-400">(Optional)</span>
+                </label>
+
+                <input
+                  id="photoURL"
+                  type="url"
+                  placeholder="https://example.com/photo.jpg"
+                  className={inputClass + " mt-2"}
+                  value={photoURL}
+                  onChange={(e) => setPhotoURL(e.target.value)}
+                />
               </div>
 
               {/* Password */}
