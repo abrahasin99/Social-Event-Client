@@ -64,7 +64,7 @@ export function Newsletter() {
   return (
     <section className="site-container pb-20">
 
-      <div className="overflow-hidden rounded-[2rem] bg-lime px-6 py-12 text-slate-950 sm:px-12 md:flex md:items-center md:justify-between md:gap-10">
+      <div className="overflow-hidden rounded-4xl bg-lime px-6 py-12 text-slate-950 sm:px-12 md:flex md:items-center md:justify-between md:gap-10">
 
         <div className="max-w-lg">
 

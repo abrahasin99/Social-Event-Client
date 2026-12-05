@@ -57,7 +57,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/90">
-      <nav className="site-container flex h-[76px] items-center justify-between gap-4">
+      <nav className="site-container flex h-19 items-center justify-between gap-4">
         {/* Logo */}
 
         <Link
@@ -167,12 +167,12 @@ export function Navbar() {
 
               <button
                 onClick={signOut}
-                className="button-dark !px-4 !py-2.5 text-sm"
+                className="button-dark px-4! py-2.5! text-sm"
               ><CiLogout />Logout
               </button>
             </>
           ) : !isPending ? (
-            <Link href="/sign-in" className="button-dark !px-5 !py-2.5 text-sm">
+            <Link href="/sign-in" className="button-dark px-5! py-2.5! text-sm">
               <CiLogin /> Login
             </Link>
           ) : (

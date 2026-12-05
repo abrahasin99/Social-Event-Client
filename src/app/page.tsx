@@ -62,11 +62,11 @@ export default async function HomePage({
 
       <section className="relative overflow-hidden bg-[#101827] text-white">
 
-        <div className="absolute -right-24 -top-40 h-[520px] w-[520px] rounded-full bg-lime/15 blur-3xl" />
+        <div className="absolute -right-24 -top-40 h-130 w-130 rounded-full bg-lime/15 blur-3xl" />
 
-        <div className="absolute -bottom-56 left-1/3 h-[420px] w-[420px] rounded-full bg-[#000080]/40 blur-3xl" />
+        <div className="absolute -bottom-56 left-1/3 h-105 w-105 rounded-full bg-[#000080]/40 blur-3xl" />
 
-        <div className="site-container relative grid min-h-[610px] items-center gap-12 py-20 lg:grid-cols-[1.05fr_.95fr]">
+        <div className="site-container relative grid min-h-152.5 items-center gap-12 py-20 lg:grid-cols-[1.05fr_.95fr]">
 
           <div>
 
@@ -148,11 +148,11 @@ export default async function HomePage({
 
             <div className="relative overflow-hidden rounded-[2.2rem] border border-white/10 bg-slate-800 p-3 shadow-2xl">
 
-              <div className="grid aspect-[4/4.4] place-items-center overflow-hidden rounded-[1.7rem] bg-gradient-to-br from-[#d8f88b] via-[#a8ce47] to-[#365b38]">
+              <div className="grid aspect-[4/4.4] place-items-center overflow-hidden rounded-[1.7rem] bg-linear-to-br from-[#d8f88b] via-[#a8ce47] to-[#365b38]">
 
                 <div className="relative flex h-full w-full flex-col justify-end p-7">
 
-                  <div className="absolute left-8 top-10 h-44 w-44 rounded-full border-[24px] border-white/20" />
+                  <div className="absolute left-8 top-10 h-44 w-44 rounded-full border-24 border-white/20" />
 
                   <div className="absolute right-8 top-16 h-28 w-28 rounded-full bg-lime/70 blur-sm" />
 

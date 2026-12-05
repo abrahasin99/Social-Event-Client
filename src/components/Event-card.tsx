@@ -40,7 +40,7 @@ export function EventCard({
               className="h-full w-full object-cover"
             />
           ) : (
-            <div className="grid h-full place-items-center bg-gradient-to-br from-lime-100 to-lime-300 dark:from-slate-800 dark:to-slate-700">
+            <div className="grid h-full place-items-center bg-linear-to-br from-lime-100 to-lime-300 dark:from-slate-800 dark:to-slate-700">
               <span className="text-5xl">🌱</span>
             </div>
           )}
@@ -81,7 +81,7 @@ export function EventCard({
             className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
           />
         ) : (
-          <div className="grid h-full place-items-center bg-gradient-to-br from-lime-100 to-lime-300 dark:from-slate-800 dark:to-slate-700">
+          <div className="grid h-full place-items-center bg-linear-to-br from-lime-100 to-lime-300 dark:from-slate-800 dark:to-slate-700">
             <span className="text-5xl">🌱</span>
           </div>
         )}
