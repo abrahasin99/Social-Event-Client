@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -37,13 +36,10 @@ export default function SignUpPage() {
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
 
-  const googleEnabled =
-    process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true";
+  const googleEnabled = process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true";
 
   const passwordValid =
-    password.length >= 8 &&
-    /[A-Z]/.test(password) &&
-    /[a-z]/.test(password);
+    password.length >= 6 && /[A-Z]/.test(password) && /[a-z]/.test(password);
 
   const inputClass =
     "block h-12 w-full rounded-xl border border-slate-200 bg-white pl-12 pr-4 text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-lime-600 focus:ring-2 focus:ring-lime-600/10 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500";
@@ -54,9 +50,7 @@ export default function SignUpPage() {
   const iconClass =
     "pointer-events-none absolute left-4 top-1/2 z-10 h-[18px] w-[18px] -translate-y-1/2 text-slate-400";
 
-  async function handleSubmit(
-    e: React.FormEvent<HTMLFormElement>
-  ) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     if (name.trim().length < 2) {
@@ -66,7 +60,7 @@ export default function SignUpPage() {
 
     if (!passwordValid) {
       toast.error(
-        "Password must have at least 8 characters, including uppercase and lowercase letters."
+        "Password must have at least 8 characters, including uppercase and lowercase letters.",
       );
       return;
     }
@@ -87,9 +81,7 @@ export default function SignUpPage() {
       });
 
       if (error) {
-        throw new Error(
-          error.message || "Unable to create your account."
-        );
+        throw new Error(error.message || "Unable to create your account.");
       }
 
       if (!data) {
@@ -104,7 +96,7 @@ export default function SignUpPage() {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Something went wrong. Please try again."
+          : "Something went wrong. Please try again.",
       );
     } finally {
       setLoading(false);
@@ -117,19 +109,17 @@ export default function SignUpPage() {
     try {
       const { error } = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/",
+        callbackURL: "/?signup=success",
       });
 
       if (error) {
-        throw new Error(
-          error.message || "Google registration failed."
-        );
+        throw new Error(error.message || "Google registration failed.");
       }
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Unable to connect with Google."
+          : "Unable to connect with Google.",
       );
 
       setGoogleLoading(false);
@@ -172,9 +162,8 @@ export default function SignUpPage() {
             </h1>
 
             <p className="mt-6 max-w-sm text-base leading-8 text-slate-300">
-              Create initiatives, meet volunteers,
-              support local causes, and turn your
-              ideas into real community impact.
+              Create initiatives, meet volunteers, support local causes, and
+              turn your ideas into real community impact.
             </p>
 
             <div className="mt-8 space-y-4">
@@ -187,10 +176,7 @@ export default function SignUpPage() {
                   key={item}
                   className="flex items-center gap-3 text-sm text-slate-300"
                 >
-                  <CheckCircle2
-                    size={17}
-                    className="shrink-0 text-lime"
-                  />
+                  <CheckCircle2 size={17} className="shrink-0 text-lime" />
                   {item}
                 </div>
               ))}
@@ -207,10 +193,7 @@ export default function SignUpPage() {
         <div className="flex items-center justify-center px-6 py-10 sm:px-10 lg:px-12">
           <div className="w-full max-w-md">
             {/* Mobile logo */}
-            <Link
-              href="/"
-              className="mb-10 flex items-center gap-3 lg:hidden"
-            >
+            <Link href="/" className="mb-10 flex items-center gap-3 lg:hidden">
               <span className="grid h-10 w-10 place-items-center rounded-xl bg-lime text-xl font-black text-slate-950">
                 g.
               </span>
@@ -230,8 +213,7 @@ export default function SignUpPage() {
               </h2>
 
               <p className="mt-3 text-sm leading-6 text-slate-500">
-                Join people who are making their
-                communities better.
+                Join people who are making their communities better.
               </p>
             </div>
 
@@ -344,11 +326,7 @@ export default function SignUpPage() {
                       showPassword ? "Hide password" : "Show password"
                     }
                   >
-                    {showPassword ? (
-                      <EyeOff size={18} />
-                    ) : (
-                      <Eye size={18} />
-                    )}
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
                 </div>
 
@@ -361,16 +339,14 @@ export default function SignUpPage() {
                         : "text-rose-500"
                   }`}
                 >
-                  Use at least 8 characters, including uppercase and lowercase letters.
+                  Use at least 6 characters, including uppercase and lowercase
+                  letters.
                 </p>
               </div>
 
               {/* Confirm password */}
               <div>
-                <label
-                  htmlFor="confirmPassword"
-                  className="field-label"
-                >
+                <label htmlFor="confirmPassword" className="field-label">
                   Confirm password
                 </label>
 
@@ -390,14 +366,10 @@ export default function SignUpPage() {
 
                   <button
                     type="button"
-                    onClick={() =>
-                      setShowConfirmPassword(!showConfirmPassword)
-                    }
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     className="absolute right-4 top-1/2 z-10 -translate-y-1/2 text-slate-400 transition hover:text-slate-700 dark:hover:text-white"
                     aria-label={
-                      showConfirmPassword
-                        ? "Hide password"
-                        : "Show password"
+                      showConfirmPassword ? "Hide password" : "Show password"
                     }
                   >
                     {showConfirmPassword ? (
@@ -460,9 +432,8 @@ export default function SignUpPage() {
             </p>
 
             <p className="mt-8 text-center text-xs leading-6 text-slate-400">
-              By creating an account, you agree to
-              participate responsibly and contribute
-              positively to your community.
+              By creating an account, you agree to participate responsibly and
+              contribute positively to your community.
             </p>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SignupToast } from "@/components/Signup-toast";
 
 import {
   ArrowRight,
@@ -57,6 +58,8 @@ export default async function HomePage({
 
   return (
     <>
+
+    <SignupToast />
 
       {/* HERO SECTION */}
 
