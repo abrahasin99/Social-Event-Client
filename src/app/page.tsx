@@ -327,7 +327,7 @@ export default async function HomePage({
           <EventGrid
             key={activeCategory ?? "all"}
             status="upcoming"
-            limit={3}
+            limit={6}
             category={activeCategory}
           />
 
