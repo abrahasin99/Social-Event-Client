@@ -88,7 +88,7 @@ export default function SignUpPage() {
         throw new Error("Unable to complete registration.");
       }
 
-      toast.success("Welcome to GoodGround!");
+      toast.success("Account Successfully Created, Welcome to GoodGround!");
 
       router.replace("/");
       router.refresh();
@@ -132,10 +132,10 @@ export default function SignUpPage() {
       <div className="pointer-events-none absolute -left-40 top-20 h-80 w-80 rounded-full bg-lime/20 blur-[100px]" />
       <div className="pointer-events-none absolute -right-40 bottom-10 h-80 w-80 rounded-full bg-lime/20 blur-[100px]" />
 
-      <div className="relative grid w-full max-w-5xl overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-2xl shadow-slate-900/5 dark:border-slate-800 dark:bg-slate-900 lg:grid-cols-2">
+      <div className="relative grid w-full max-w-5xl overflow-hidden rounded-4xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/5 dark:border-slate-800 dark:bg-slate-900 lg:grid-cols-2">
         {/* Left panel */}
         <div className="relative hidden flex-col justify-between overflow-hidden bg-[#111827] p-10 text-white lg:flex">
-          <div className="absolute -right-24 -top-20 h-80 w-80 rounded-full border-[50px] border-lime/10" />
+          <div className="absolute -right-24 -top-20 h-80 w-80 rounded-full border-50 border-lime/10" />
           <div className="absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-lime/10 blur-3xl" />
 
           <Link href="/" className="relative flex items-center gap-3">
