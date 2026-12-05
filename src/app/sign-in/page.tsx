@@ -29,12 +29,9 @@ export default function SignInPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const googleEnabled =
-    process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true";
+  const googleEnabled = process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true";
 
-  async function handleSubmit(
-    e: React.FormEvent<HTMLFormElement>
-  ) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     if (!email.trim() || !password) {
@@ -53,16 +50,14 @@ export default function SignInPage() {
       });
 
       if (error) {
-        throw new Error(
-          error.message || "Invalid email or password."
-        );
+        throw new Error(error.message || "Invalid email or password.");
       }
 
       if (!data) {
         throw new Error("Unable to complete sign in.");
       }
 
-      toast.success("Welcome back!");
+      toast.success("Signed in successfully!");
 
       router.replace("/");
       router.refresh();
@@ -70,7 +65,7 @@ export default function SignInPage() {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Something went wrong. Please try again."
+          : "Something went wrong. Please try again.",
       );
     } finally {
       setLoading(false);
@@ -81,26 +76,23 @@ export default function SignInPage() {
     try {
       const { error } = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/",
+        callbackURL: "/?signin=success",
       });
 
       if (error) {
-        throw new Error(
-          error.message || "Google sign in failed."
-        );
+        throw new Error(error.message || "Google sign in failed.");
       }
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Unable to connect with Google."
+          : "Unable to connect with Google.",
       );
     }
   }
 
   return (
     <main className="relative flex min-h-[85vh] items-center justify-center overflow-hidden px-4 py-16">
-
       {/* Background decoration */}
 
       <div className="pointer-events-none absolute -left-40 top-20 h-80 w-80 rounded-full bg-lime/20 blur-[100px]" />
@@ -108,11 +100,9 @@ export default function SignInPage() {
       <div className="pointer-events-none absolute -right-40 bottom-10 h-80 w-80 rounded-full bg-lime/20 blur-[100px]" />
 
       <div className="relative grid w-full max-w-5xl overflow-hidden rounded-4xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/5 dark:border-slate-800 dark:bg-slate-900 lg:grid-cols-2">
-
         {/* Left panel */}
 
         <div className="relative hidden flex-col justify-between overflow-hidden bg-[#111827] p-10 text-white lg:flex">
-
           <div className="absolute -right-24 -top-20 h-80 w-80 rounded-full border-50 border-lime/10" />
 
           <div className="absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-lime/10 blur-3xl" />
@@ -128,7 +118,6 @@ export default function SignInPage() {
           </Link>
 
           <div className="relative py-16">
-
             <div className="grid h-16 w-16 place-items-center rounded-2xl bg-lime text-slate-950">
               <HeartHandshake size={32} />
             </div>
@@ -142,32 +131,24 @@ export default function SignInPage() {
             </h1>
 
             <p className="mt-6 max-w-sm text-base leading-8 text-slate-300">
-              Connect with people who care.
-              Discover meaningful initiatives
-              and make a difference in your community.
+              Connect with people who care. Discover meaningful initiatives and
+              make a difference in your community.
             </p>
-
           </div>
 
           <div className="relative flex items-center gap-2 text-sm text-slate-400">
-            <ShieldCheck size={17} className="text-lime" />
-            A community built on kindness and action.
+            <ShieldCheck size={17} className="text-lime" />A community built on
+            kindness and action.
           </div>
-
         </div>
 
         {/* Right panel */}
 
         <div className="flex items-center justify-center px-6 py-10 sm:px-10 lg:px-12">
-
           <div className="w-full max-w-md">
-
             {/* Mobile logo */}
 
-            <Link
-              href="/"
-              className="mb-10 flex items-center gap-3 lg:hidden"
-            >
+            <Link href="/" className="mb-10 flex items-center gap-3 lg:hidden">
               <span className="grid h-10 w-10 place-items-center rounded-xl bg-lime text-xl font-black text-slate-950">
                 g.
               </span>
@@ -178,7 +159,6 @@ export default function SignInPage() {
             </Link>
 
             <div>
-
               <span className="text-xs font-black uppercase tracking-[.2em] text-lime-800 dark:text-lime">
                 Welcome back
               </span>
@@ -188,23 +168,17 @@ export default function SignInPage() {
               </h2>
 
               <p className="mt-3 text-sm leading-6 text-slate-500">
-                Continue discovering opportunities
-                to serve your community.
+                Continue discovering opportunities to serve your community.
               </p>
-
             </div>
 
             {/* Email form */}
 
             <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-
               {/* Email */}
 
               <div>
-                <label
-                  htmlFor="email"
-                  className="field-label"
-                >
+                <label htmlFor="email" className="field-label">
                   Email address
                 </label>
 
@@ -231,10 +205,7 @@ export default function SignInPage() {
               {/* Password */}
 
               <div>
-                <label
-                  htmlFor="password"
-                  className="field-label"
-                >
+                <label htmlFor="password" className="field-label">
                   Password
                 </label>
 
@@ -260,13 +231,11 @@ export default function SignInPage() {
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-slate-700 dark:hover:text-white"
-                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
                   >
-                    {showPassword ? (
-                      <EyeOff size={18} />
-                    ) : (
-                      <Eye size={18} />
-                    )}
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
                 </div>
               </div>
@@ -290,7 +259,6 @@ export default function SignInPage() {
                   </>
                 )}
               </button>
-
             </form>
 
             {/* Google sign in (at the end) */}
@@ -323,7 +291,6 @@ export default function SignInPage() {
 
             <p className="mt-8 text-center text-sm text-slate-500">
               Don't have an account?{" "}
-
               <Link
                 href="/sign-up"
                 className="font-extrabold text-lime-800 hover:underline dark:text-lime"
@@ -333,10 +300,9 @@ export default function SignInPage() {
             </p>
 
             <p className="mt-8 text-center text-xs leading-6 text-slate-400">
-              By continuing, you agree to use GoodGround
-              responsibly and help build a better community.
+              By continuing, you agree to use GoodGround responsibly and help
+              build a better community.
             </p>
-
           </div>
         </div>
       </div>

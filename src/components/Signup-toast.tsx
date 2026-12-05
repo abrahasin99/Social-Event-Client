@@ -10,8 +10,16 @@ export function SignupToast() {
   const router = useRouter();
 
   useEffect(() => {
-    if (searchParams.get("signup") === "success") {
+    const signup = searchParams.get("signup");
+    const signin = searchParams.get("signin");
+
+    if (signup === "success") {
       toast.success("Account created successfully!");
+      router.replace("/");
+    }
+
+    if (signin === "success") {
+      toast.success("Signed in successfully!");
       router.replace("/");
     }
   }, [searchParams, router]);
