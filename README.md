@@ -1,57 +1,80 @@
-# GoodGround Backend 🌱
+# GoodGround 🌱
 
-The backend API for **GoodGround** — a community-driven platform that brings people together to organize local initiatives, participate in social activities, and make a positive impact.
+**Make Local Change Happen.**
 
-## 🌐 Live Project
+GoodGround is a community-driven platform designed to connect people through social events, volunteering opportunities, and meaningful community initiatives.
 
-- **Frontend:** https://good-ground-frontend.vercel.app/
-- **Backend:** Express.js REST API
+The platform encourages individuals to participate in local activities, organize events, and contribute to creating positive social change.
 
-## ✨ Features
+## 🌐 Live Demo
 
-- **Event Management:** Create, retrieve, update, and delete community events.
-- **Event Participation:** Join or leave community events.
-- **My Events:** Retrieve events created by a specific user.
-- **Joined Events:** Track events that users have joined.
-- **Newsletter Subscription:** Subscribe users to community updates.
-- **Authentication & Authorization:** Verify authenticated requests using Better Auth JWT.
-- **Secure API:** Validate JWT tokens using the Better Auth JWKS endpoint.
+**Website:** https://good-ground-frontend.vercel.app/
+
+## ✨ Key Features
+
+- **Explore Events:** Discover upcoming community events and social activities.
+- **Event Details:** View detailed information about events, including dates, locations, and participant information.
+- **Create Events:** Authenticated users can organize and publish their own community events.
+- **Join Events:** Participate in events and connect with other community members.
+- **My Events:** Manage events you've created.
+- **Joined Events:** Keep track of events you've registered to participate in.
+- **User Authentication:** Secure authentication with Google and GitHub.
+- **Responsive Design:** Optimized for desktop, tablet, and mobile devices.
+- **Dark Mode:** Switch between light and dark themes.
+
+## 📸 Project Screenshots
+
+### Home Page
+
+<img width="1917" height="872" alt="image" src="https://github.com/user-attachments/assets/736ff15a-074f-4040-a29a-29a7bf2b1662" />
+
+
+### Explore Events
+
+<img width="1917" height="867" alt="image" src="https://github.com/user-attachments/assets/96ae19a1-1bd3-4a86-b854-00318ad705ca" />
+
+
+
+### Event Details
+
+<img width="1052" height="847" alt="image" src="https://github.com/user-attachments/assets/6ef3a29e-acc4-44e8-82af-50a178c3a89a" />
+
+
+
+
+### Create Event That Others Can Join
+
+<img width="1052" height="771" alt="image" src="https://github.com/user-attachments/assets/c9f0f734-3bde-4bb3-af6d-a1eecb60d61c" />
+<img width="1050" height="817" alt="image" src="https://github.com/user-attachments/assets/8a74d2dd-fb9a-4ff6-bc91-36813a997303" />
+
+
 
 ## 🛠️ Technologies Used
 
-- Node.js
-- Express.js
-- MongoDB Atlas
-- MongoDB Native Driver
-- JOSE
-- Better Auth (JWT / JWKS)
-- JSON Web Tokens (JWT)
-- CORS
-- dotenv
+- **Next.js** – React framework for building the application.
+- **React** – Component-based user interface development.
+- **TypeScript** – Type-safe application development.
+- **Tailwind CSS** – Utility-first styling.
+- **Better Auth** – Authentication and session management.
+- **MongoDB** – Database integration through the backend.
+- **Lucide React** – Icons.
+- **Sonner** – Toast notifications.
+- **Vercel** – Frontend deployment.
 
-## 📁 Project Structure
+## 📦 Getting Started
 
-```text
-backend/
-├── index.js
-├── .env
-├── .gitignore
-├── package.json
-└── package-lock.json
-```
-
-## ⚙️ Installation & Setup
+Follow these instructions to run the project locally.
 
 ### 1. Clone the repository
 
 ```bash
-git clone YOUR_BACKEND_REPOSITORY_URL
+git clone YOUR_FRONTEND_REPOSITORY_URL
 ```
 
 ### 2. Navigate to the project directory
 
 ```bash
-cd backend
+cd good-ground-frontend
 ```
 
 ### 3. Install dependencies
@@ -62,120 +85,63 @@ npm install
 
 ### 4. Configure environment variables
 
-Create a `.env` file in the root directory.
+Create a `.env.local` file in the root directory.
+
+Add the environment variables required by your application.
 
 ```env
-PORT=8000
+BETTER_AUTH_URL=your_auth_url
 MONGODB_URI=your_mongodb_connection_string
-CLIENT_URL=https://good-ground-frontend.vercel.app
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+GITHUB_CLIENT_ID=your_github_client_id
+GITHUB_CLIENT_SECRET=your_github_client_secret
 ```
 
-For local development:
+Add any additional API configuration required by your project.
 
-```env
-CLIENT_URL=http://localhost:3000
-```
-
-### 5. Start the development server
+### 5. Run the development server
 
 ```bash
-node index.js
+npm run dev
 ```
 
-The backend server will run at:
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-```text
-http://localhost:8000
+## 🏗️ Build for Production
+
+```bash
+npm run build
 ```
 
-## 🔗 API Endpoints
+Start the production server:
 
-### Events
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/events` | Retrieve all events |
-| POST | `/events` | Create a new event |
-| GET | `/events/:id` | Retrieve a specific event |
-| PUT | `/events/:id` | Update an event |
-| DELETE | `/events/:id` | Delete an event |
-
-### Event Participation
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/events/:id/join` | Join an event |
-| DELETE | `/events/:id/join` | Leave an event |
-
-### User Events
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/my-events/:email` | Retrieve events created by a user |
-| GET | `/joined-events/:email` | Retrieve events joined by a user |
-
-### Newsletter
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/subscribe` | Subscribe to community updates |
+```bash
+npm run start
+```
 
 ## 🔐 Authentication
 
-GoodGround uses **Better Auth** on the frontend for user authentication.
+GoodGround uses Better Auth to provide secure user authentication.
 
-The backend verifies authenticated requests using JWT tokens.
+Supported authentication providers:
 
-Authentication flow:
+- Google
+- GitHub
+- Email and password
 
-1. Users sign in through Better Auth.
-2. The frontend retrieves the authentication JWT.
-3. The JWT is sent to the backend through the Authorization header.
-4. The backend verifies the token using the frontend's JWKS endpoint.
-5. Authorized requests are processed by the API.
+Authenticated users can access protected features such as creating events and managing their participation.
 
-Example request header:
+## 🔗 Backend
 
-```http
-Authorization: Bearer YOUR_JWT_TOKEN
-```
+The frontend communicates with a separate backend API for event management and other application functionality.
 
-JWKS endpoint:
+**Backend Repository:** YOUR_BACKEND_REPOSITORY_URL
 
-```text
-${CLIENT_URL}/api/auth/jwks
-```
+## 🚀 Deployment
 
-The backend uses JOSE to verify JWT signatures and validate authenticated requests.
-
-## 🌍 Deployment
-
-The frontend is deployed on Vercel.
-
-The backend can be deployed separately using a Node.js-compatible hosting platform.
-
-Configure the following environment variables in your backend hosting provider:
-
-- `PORT`
-- `MONGODB_URI`
-- `CLIENT_URL`
-
-Make sure `CLIENT_URL` points to the deployed frontend URL so the backend can access the correct JWKS endpoint.
-
-## 🔒 Security
-
-- Environment variables are used for sensitive configuration.
-- MongoDB credentials are kept out of source control.
-- Protected API routes require valid authentication tokens.
-- JWT signatures are verified using the Better Auth JWKS endpoint.
-- CORS is configured for frontend-backend communication.
-
-## 🤝 Related Project
-
-**GoodGround — Make Local Change Happen**
-
-A platform built to encourage community participation, support local initiatives, and turn good intentions into meaningful action.
+The frontend is deployed using Vercel.
 
 ---
 
-**Built with ❤️ for stronger communities.**
+**GoodGround — Together, we can make a difference. 🌱**
