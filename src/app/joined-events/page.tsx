@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -15,6 +16,7 @@ import { toast } from "sonner";
 
 import { api } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
+import { getTokenFromClient } from "@/lib/getTokenFromClient";
 
 import type {
   SocialEvent,
@@ -37,36 +39,65 @@ export default function JoinedEventsPage() {
     useState(true);
 
   useEffect(() => {
-    if (!session?.user?.email) {
-      if (!isPending) {
+    let cancelled = false;
+
+    async function fetchJoinedEvents() {
+      if (isPending) return;
+
+      if (!session?.user?.email) {
         setLoading(false);
+        setEvents([]);
+        return;
       }
 
-      return;
+      setLoading(true);
+
+      try {
+        const token = await getTokenFromClient();
+
+        if (!token) {
+          throw new Error("Please sign in again to continue.");
+        }
+
+        const data = await api.getJoinedEvents(
+          session.user.email,
+          token
+        );
+
+        if (!cancelled) {
+          setEvents(
+            data.sort(
+              (a, b) =>
+                new Date(a.date).getTime() -
+                new Date(b.date).getTime()
+            )
+          );
+        }
+      } catch (error) {
+        if (!cancelled) {
+          toast.error(
+            error instanceof Error
+              ? error.message
+              : "Unable to load joined events."
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
     }
 
-    api
-      .getJoinedEvents(session.user.email)
-      .then((data) =>
-        setEvents(
-          data.sort(
-            (a, b) =>
-              new Date(a.date).getTime() -
-              new Date(b.date).getTime()
-          )
-        )
-      )
-      .catch((e: Error) =>
-        toast.error(e.message)
-      )
-      .finally(() => setLoading(false));
+    fetchJoinedEvents();
 
+    return () => {
+      cancelled = true;
+    };
   }, [session?.user?.email, isPending]);
 
   if (!isPending && !session?.user) {
     return (
       <div className="site-container py-24 text-center">
-
         <h1 className="text-3xl font-black">
           Sign in required
         </h1>
@@ -77,14 +108,12 @@ export default function JoinedEventsPage() {
         >
           Sign in
         </Link>
-
       </div>
     );
   }
 
   return (
     <section className="site-container min-h-[65vh] py-14">
-
       <p className="text-xs font-black uppercase tracking-[.2em] text-lime-800 dark:text-lime">
         Your community calendar
       </p>
@@ -98,13 +127,9 @@ export default function JoinedEventsPage() {
       </p>
 
       {loading ? (
-
         <div className="mt-10 h-52 animate-pulse rounded-3xl bg-slate-100 dark:bg-slate-800" />
-
       ) : !events.length ? (
-
         <div className="mt-10 rounded-3xl border border-dashed border-slate-300 p-12 text-center dark:border-slate-700">
-
           <CalendarCheck
             className="mx-auto text-slate-400"
             size={34}
@@ -125,24 +150,17 @@ export default function JoinedEventsPage() {
           >
             Explore events
           </Link>
-
         </div>
-
       ) : (
-
         <div className="mt-9 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-
           {events.map((event) => (
             <EventCard
               key={event._id}
               event={event}
             />
           ))}
-
         </div>
-
       )}
-
     </section>
   );
 }

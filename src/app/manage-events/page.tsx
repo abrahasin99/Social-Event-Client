@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -20,6 +21,7 @@ import { toast } from "sonner";
 
 import { api } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
+import { getTokenFromClient } from "@/lib/getTokenFromClient";
 
 import type {
   SocialEvent,
@@ -47,21 +49,54 @@ export default function ManageEventsPage() {
     useState<string | null>(null);
 
   useEffect(() => {
-    if (!session?.user?.email) {
-      if (!isPending) {
+    let cancelled = false;
+
+    async function fetchMyEvents() {
+      if (isPending) return;
+
+      if (!session?.user?.email) {
         setLoading(false);
+        setEvents([]);
+        return;
       }
-      return;
+
+      setLoading(true);
+
+      try {
+        const token = await getTokenFromClient();
+
+        if (!token) {
+          throw new Error("Please sign in again to continue.");
+        }
+
+        const data = await api.getMyEvents(
+          session.user.email,
+          token
+        );
+
+        if (!cancelled) {
+          setEvents(data);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          toast.error(
+            error instanceof Error
+              ? error.message
+              : "Unable to load your events."
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
     }
 
-    api
-      .getMyEvents(session.user.email)
-      .then(setEvents)
-      .catch((e: Error) =>
-        toast.error(e.message)
-      )
-      .finally(() => setLoading(false));
+    fetchMyEvents();
 
+    return () => {
+      cancelled = true;
+    };
   }, [session?.user?.email, isPending]);
 
   async function remove(id: string) {
@@ -76,18 +111,23 @@ export default function ManageEventsPage() {
     setDeleting(id);
 
     try {
-      await api.deleteEvent(id);
+      const token = await getTokenFromClient();
+
+      if (!token) {
+        throw new Error("Please sign in again to continue.");
+      }
+
+      await api.deleteEvent(id, token);
 
       setEvents((current) =>
-        current.filter((e) => e._id !== id)
+        current.filter((event) => event._id !== id)
       );
 
       toast.success("Event deleted.");
-
-    } catch (e) {
+    } catch (error) {
       toast.error(
-        e instanceof Error
-          ? e.message
+        error instanceof Error
+          ? error.message
           : "Delete failed."
       );
     } finally {
@@ -98,7 +138,6 @@ export default function ManageEventsPage() {
   if (!isPending && !session?.user) {
     return (
       <div className="site-container py-24 text-center">
-
         <h1 className="text-3xl font-black">
           Sign in required
         </h1>
@@ -109,20 +148,15 @@ export default function ManageEventsPage() {
         >
           Sign in
         </Link>
-
       </div>
     );
   }
 
   return (
     <section className="site-container min-h-[65vh] py-14">
-
       {/* Header */}
-
       <div className="flex flex-wrap items-end justify-between gap-4">
-
         <div>
-
           <p className="text-xs font-black uppercase tracking-[.2em] text-lime-800 dark:text-lime">
             Your initiatives
           </p>
@@ -134,7 +168,6 @@ export default function ManageEventsPage() {
           <p className="mt-2 text-sm text-slate-500">
             Update or remove events you have created.
           </p>
-
         </div>
 
         <Link
@@ -144,19 +177,14 @@ export default function ManageEventsPage() {
           <Plus size={17} />
           Create event
         </Link>
-
       </div>
 
       {/* Loading */}
-
       {loading ? (
         <div className="mt-10 h-48 animate-pulse rounded-3xl bg-slate-100 dark:bg-slate-800" />
       ) : !events.length ? (
-
         /* Empty state */
-
         <div className="mt-10 rounded-3xl border border-dashed border-slate-300 p-12 text-center dark:border-slate-700">
-
           <CalendarDays
             className="mx-auto text-slate-400"
             size={34}
@@ -172,23 +200,16 @@ export default function ManageEventsPage() {
           >
             Create your first event
           </Link>
-
         </div>
-
       ) : (
-
         /* Event list */
-
         <div className="mt-9 space-y-4">
-
           {events.map((event) => (
             <article
               key={event._id}
               className="flex flex-col justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center"
             >
-
               <div className="min-w-0">
-
                 <h2 className="truncate text-lg font-extrabold">
                   {event.title}
                 </h2>
@@ -198,11 +219,9 @@ export default function ManageEventsPage() {
                   {" · "}
                   {formatEventDate(event.date)}
                 </p>
-
               </div>
 
               <div className="flex shrink-0 gap-2">
-
                 <Link
                   href={`/events/${event._id}`}
                   className="rounded-full border border-slate-200 px-4 py-2 text-sm font-bold dark:border-slate-700"
@@ -230,15 +249,11 @@ export default function ManageEventsPage() {
                 >
                   <Trash2 size={16} />
                 </button>
-
               </div>
-
             </article>
           ))}
-
         </div>
       )}
-
     </section>
   );
 }

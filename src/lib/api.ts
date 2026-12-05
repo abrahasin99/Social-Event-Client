@@ -1,32 +1,16 @@
+
 import type {
   CreateEventPayload,
   SocialEvent,
   UpdateEventPayload,
 } from "@/types/event";
-import { authClient } from "@/lib/auth-client";
 
-const API_URL = (
-  process.env.NEXT_PUBLIC_API_URL ||
-  "http://localhost:8000"
-).replace(/\/$/, "");
+const API_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
 
 type ApiOptions = RequestInit & {
   authenticated?: boolean | "optional";
+  token?: string | null;
 };
-
-async function getBearerToken(): Promise<string | null> {
-  try {
-    const { data, error } = await authClient.token();
-
-    if (error) {
-      return null;
-    }
-
-    return data?.token ?? null;
-  } catch {
-    return null;
-  }
-}
 
 async function request<T>(
   path: string,
@@ -34,62 +18,60 @@ async function request<T>(
 ): Promise<T> {
   const {
     authenticated = false,
+    token,
     headers,
     ...rest
   } = options;
 
+  if (!API_URL) {
+    throw new Error("NEXT_PUBLIC_API_URL is not configured.");
+  }
+
   const requestHeaders = new Headers(headers);
 
-  if (!(rest.body instanceof FormData)) {
+  if (
+    rest.body &&
+    !(typeof FormData !== "undefined" &&
+      rest.body instanceof FormData)
+  ) {
+    requestHeaders.set("Content-Type", "application/json");
+  }
+
+  // Authentication
+  if (authenticated === true && !token) {
+    throw new Error("Please sign in again to continue.");
+  }
+
+  if (authenticated && token) {
     requestHeaders.set(
-      "Content-Type",
-      "application/json"
+      "Authorization",
+      `Bearer ${token}`
     );
   }
 
-  if (authenticated) {
-    const token = await getBearerToken();
+  // API request
+  const response = await fetch(`${API_URL}${path}`, {
+    ...rest,
+    headers: requestHeaders,
+    cache: "no-store",
+  });
 
-    if (!token && authenticated === true) {
-      throw new Error(
-        "Please sign in again to continue."
-      );
-    }
-
-    if (token) {
-      requestHeaders.set(
-        "Authorization",
-        `Bearer ${token}`
-      );
-    }
-  }
-
-  const response = await fetch(
-    `${API_URL}${path}`,
-    {
-      ...rest,
-      headers: requestHeaders,
-      cache: "no-store",
-    }
-  );
-
+  // Response handling
   const contentType =
-    response.headers.get("content-type") || "";
+    response.headers.get("content-type") ?? "";
 
-  const payload = contentType.includes(
-    "application/json"
-  )
+  const payload = contentType.includes("application/json")
     ? await response.json()
     : await response.text();
 
   if (!response.ok) {
     const message =
       typeof payload === "object" &&
-      payload &&
+      payload !== null &&
       "message" in payload
         ? String(payload.message)
         : typeof payload === "object" &&
-          payload &&
+          payload !== null &&
           "msg" in payload
         ? String(payload.msg)
         : "Something went wrong. Please try again.";
@@ -100,128 +82,131 @@ async function request<T>(
   return payload as T;
 }
 
+// API SERVICES
 export const api = {
   // GET EVENTS
-
   getEvents: (
-    status?: "upcoming" | "past"
+    status?: "upcoming" | "past",
+    token?: string | null
   ) =>
     request<SocialEvent[]>(
       `/events${status ? `?status=${status}` : ""}`,
       {
         authenticated: "optional",
+        token,
       }
     ),
 
   // GET SINGLE EVENT
-
-  getEvent: (id: string) =>
+  getEvent: (
+    id: string,
+    token?: string | null
+  ) =>
     request<SocialEvent>(`/events/${id}`, {
       authenticated: "optional",
+      token,
     }),
 
   // CREATE EVENT
-
   createEvent: (
-    payload: CreateEventPayload
+    payload: CreateEventPayload,
+    token: string
   ) =>
-    request<{ insertedId: string }>(
-      "/events",
-      {
-        method: "POST",
-        authenticated: true,
-        body: JSON.stringify(payload),
-      }
-    ),
+    request<{ insertedId: string }>("/events", {
+      method: "POST",
+      authenticated: true,
+      token,
+      body: JSON.stringify(payload),
+    }),
 
   // UPDATE EVENT
-
   updateEvent: (
     id: string,
-    payload: UpdateEventPayload
+    payload: UpdateEventPayload,
+    token: string
   ) =>
-    request<{ modifiedCount: number }>(
-      `/events/${id}`,
-      {
-        method: "PUT",
-        authenticated: true,
-        body: JSON.stringify(payload),
-      }
-    ),
+    request<{ modifiedCount: number }>(`/events/${id}`, {
+      method: "PUT",
+      authenticated: true,
+      token,
+      body: JSON.stringify(payload),
+    }),
 
   // DELETE EVENT
-
-  deleteEvent: (id: string) =>
+  deleteEvent: (
+    id: string,
+    token: string
+  ) =>
     request<{
       success: boolean;
       message: string;
-    }>(
-      `/events/${id}`,
-      {
-        method: "DELETE",
-        authenticated: true,
-      }
-    ),
+    }>(`/events/${id}`, {
+      method: "DELETE",
+      authenticated: true,
+      token,
+    }),
 
   // JOIN EVENT
-
-  joinEvent: (id: string) =>
+  joinEvent: (
+    id: string,
+    token: string
+  ) =>
     request<{
       success: boolean;
       message: string;
-    }>(
-      `/events/${id}/join`,
-      {
-        method: "POST",
-        authenticated: true,
-      }
-    ),
+    }>(`/events/${id}/join`, {
+      method: "POST",
+      authenticated: true,
+      token,
+    }),
 
   // LEAVE EVENT
-
-  leaveEvent: (id: string) =>
+  leaveEvent: (
+    id: string,
+    token: string
+  ) =>
     request<{
       success: boolean;
       message: string;
-    }>(
-      `/events/${id}/join`,
-      {
-        method: "DELETE",
-        authenticated: true,
-      }
-    ),
+    }>(`/events/${id}/join`, {
+      method: "DELETE",
+      authenticated: true,
+      token,
+    }),
 
   // MY CREATED EVENTS
-
-  getMyEvents: (email: string) =>
+  getMyEvents: (
+    email: string,
+    token: string
+  ) =>
     request<SocialEvent[]>(
       `/my-events/${encodeURIComponent(email)}`,
       {
         authenticated: true,
+        token,
       }
     ),
 
   // JOINED EVENTS
-
-  getJoinedEvents: (email: string) =>
+  getJoinedEvents: (
+    email: string,
+    token: string
+  ) =>
     request<SocialEvent[]>(
       `/joined-events/${encodeURIComponent(email)}`,
       {
         authenticated: true,
+        token,
       }
     ),
 
   // NEWSLETTER
-
   subscribe: (email: string) =>
     request<{
       success: boolean;
       message: string;
-    }>(
-      "/subscribe",
-      {
-        method: "POST",
-        body: JSON.stringify({ email }),
-      }
-    ),
+    }>("/subscribe", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }),
 };

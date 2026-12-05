@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -23,8 +24,8 @@ import {
 import { toast } from "sonner";
 
 import { api } from "@/lib/api";
-
 import { authClient } from "@/lib/auth-client";
+import { getTokenFromClient } from "@/lib/getTokenFromClient";
 
 import type {
   SocialEvent,
@@ -59,9 +60,10 @@ export default function EventDetailsPage() {
 
   const userEmail = session?.user?.email;
 
-  // Refetch when the signed-in user changes, so isJoined is
-  // calculated for the current user and not for a signed-out visitor
+  // Refetch when the signed-in user changes.
   useEffect(() => {
+    setLoading(true);
+
     api
       .getEvent(params.id)
       .then(setEvent)
@@ -88,17 +90,20 @@ export default function EventDetailsPage() {
     setJoining(true);
 
     try {
-      await api.joinEvent(params.id);
+      const token = await getTokenFromClient();
 
-      toast.success(
-        "You joined this event!"
-      );
+      if (!token) {
+        toast.error("Please sign in again to continue.");
+        return;
+      }
 
-      const updated = await api.getEvent(
-        params.id
-      );
+      await api.joinEvent(params.id, token);
 
-      // Force isJoined to true even if the API doesn't return it
+      toast.success("You joined this event!");
+
+      const updated = await api.getEvent(params.id);
+
+      // Force isJoined to true even if the API doesn't return it.
       setEvent({ ...updated, isJoined: true });
     } catch (err) {
       const message =
@@ -106,7 +111,6 @@ export default function EventDetailsPage() {
           ? err.message
           : "Could not join event.";
 
-      // If the server says we already joined, lock the button
       if (/already/i.test(message)) {
         setEvent((current) =>
           current
@@ -122,14 +126,24 @@ export default function EventDetailsPage() {
   }
 
   async function removeEvent() {
+    if (!session?.user || !isOrganizer) {
+      toast.error("You are not authorized to remove this event.");
+      return;
+    }
+
     setRemoving(true);
 
     try {
-      await api.deleteEvent(params.id);
+      const token = await getTokenFromClient();
 
-      toast.success(
-        "Your event has been removed."
-      );
+      if (!token) {
+        toast.error("Please sign in again to continue.");
+        return;
+      }
+
+      await api.deleteEvent(params.id, token);
+
+      toast.success("Your event has been removed.");
 
       router.push("/manage-events");
       router.refresh();
@@ -140,8 +154,9 @@ export default function EventDetailsPage() {
           : "Could not remove event."
       );
 
-      setRemoving(false);
       setConfirmingRemove(false);
+    } finally {
+      setRemoving(false);
     }
   }
 
@@ -156,7 +171,6 @@ export default function EventDetailsPage() {
   if (!event) {
     return (
       <div className="site-container py-24 text-center">
-
         <h1 className="text-3xl font-black">
           Event not found
         </h1>
@@ -167,14 +181,12 @@ export default function EventDetailsPage() {
         >
           Browse events
         </Link>
-
       </div>
     );
   }
 
   return (
     <section className="site-container max-w-5xl py-12">
-
       <Link
         href="/upcoming-events"
         className="inline-flex items-center gap-2 text-sm font-bold text-slate-500"
@@ -184,11 +196,8 @@ export default function EventDetailsPage() {
       </Link>
 
       <div className="mt-6 overflow-hidden rounded-[2rem] border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-
         {/* Image */}
-
         <div className="h-64 bg-lime-pale sm:h-96">
-
           {event.imageUrl ? (
             <img
               src={event.imageUrl}
@@ -200,15 +209,11 @@ export default function EventDetailsPage() {
               🌱
             </div>
           )}
-
         </div>
 
         <div className="grid gap-10 p-6 sm:p-10 md:grid-cols-[1fr_280px]">
-
           {/* Event information */}
-
           <div>
-
             <span className="rounded-full bg-lime px-3 py-1 text-xs font-bold text-slate-950">
               {event.category || "Community initiative"}
             </span>
@@ -222,7 +227,6 @@ export default function EventDetailsPage() {
             </p>
 
             <div className="mt-8 grid gap-4 sm:grid-cols-2">
-
               <p className="flex items-center gap-3 text-sm">
                 <CalendarDays className="text-lime-700 dark:text-lime" />
                 {formatEventDate(event.date)}
@@ -243,22 +247,17 @@ export default function EventDetailsPage() {
                 <Users className="text-lime-700 dark:text-lime" />
                 {event.joinedCount ?? 0} people joined
               </p>
-
             </div>
-
           </div>
 
           {/* Join card */}
-
           <aside className="h-fit rounded-2xl bg-slate-50 p-5 dark:bg-slate-800">
-
             <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Organized by
             </p>
 
             <p className="mt-2 font-bold">
-              {event.organizerName ||
-                "Community organizer"}
+              {event.organizerName || "Community organizer"}
             </p>
 
             <p className="mt-5 text-sm text-slate-500">
@@ -292,10 +291,8 @@ export default function EventDetailsPage() {
             )}
 
             {/* Remove event (organizer only) */}
-
             {isOrganizer && (
               <div className="mt-5 border-t border-slate-200 pt-5 dark:border-slate-700">
-
                 {!confirmingRemove ? (
                   <button
                     type="button"
@@ -309,7 +306,6 @@ export default function EventDetailsPage() {
                   </button>
                 ) : (
                   <div>
-
                     <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
                       Remove this event?
                     </p>
@@ -321,7 +317,6 @@ export default function EventDetailsPage() {
                     </p>
 
                     <div className="mt-4 flex gap-2">
-
                       <button
                         type="button"
                         onClick={removeEvent}
@@ -343,17 +338,12 @@ export default function EventDetailsPage() {
                       >
                         Cancel
                       </button>
-
                     </div>
-
                   </div>
                 )}
-
               </div>
             )}
-
           </aside>
-
         </div>
       </div>
     </section>

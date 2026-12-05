@@ -1,65 +1,60 @@
 
+import "server-only";
+
 import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins";
 
+// MongoDB connection
 const mongoUri = process.env.MONGODB_URI;
 
 if (!mongoUri) {
   throw new Error("MONGODB_URI is missing from environment variables");
 }
 
-// Reuse MongoDB connection during Next.js development reloads.
+// Reuse MongoDB connection during development reloads
 const globalForMongo = globalThis as typeof globalThis & {
-  mongoClient?: MongoClient;
+  mongoClientPromise?: Promise<MongoClient>;
 };
 
-const client =
-  globalForMongo.mongoClient ?? new MongoClient(mongoUri);
+const clientPromise =
+  globalForMongo.mongoClientPromise ??
+  new MongoClient(mongoUri).connect();
 
 if (process.env.NODE_ENV !== "production") {
-  globalForMongo.mongoClient = client;
+  globalForMongo.mongoClientPromise = clientPromise;
 }
 
-const db = client.db("socialservice");
+const client = await clientPromise;
 
-const appUrl =
-  process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-
-const googleConfigured =
-  Boolean(
-    process.env.GOOGLE_CLIENT_ID &&
-    process.env.GOOGLE_CLIENT_SECRET
-  );
-
+// Better Auth configuration
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
 
-  trustedOrigins: [appUrl],
+  database: mongodbAdapter(client.db("SocialEvents")),
 
-  database: mongodbAdapter(db, {
-    client,
-  }),
-
-  // Email and password authentication
   emailAndPassword: {
     enabled: true,
+    autoSignIn: false,
   },
 
-  // Google authentication
-  ...(googleConfigured && {
-    socialProviders: {
-      google: {
-        clientId: process.env.GOOGLE_CLIENT_ID!,
-        clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-      },
+  socialProviders: {
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
     },
-  }),
 
-  // JWT and JWKS for Express backend verification
-  plugins: [
-    jwt(),
-  ],
+  },
+
+  plugins: [jwt()],
+
+  session: {
+    cookieCache: {
+      enabled: true,
+      strategy: "jwt",
+      maxAge: 7 * 24 * 60 * 60,
+    },
+  },
 });

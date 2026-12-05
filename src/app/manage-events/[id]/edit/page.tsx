@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -21,6 +22,7 @@ import { toast } from "sonner";
 
 import { api } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
+import { getTokenFromClient } from "@/lib/getTokenFromClient";
 
 import type {
   CreateEventPayload,
@@ -55,14 +57,20 @@ export default function EditEventPage() {
     useState(false);
 
   useEffect(() => {
-    api
-      .getEvent(params.id)
-      .then((data) => {
+    let cancelled = false;
+
+    async function fetchEvent() {
+      try {
+        const data = await api.getEvent(params.id);
+
+        if (cancelled) return;
+
         setEvent(data);
 
         setForm({
           title: data.title,
           description: data.description,
+          category: data.category,
           location: data.location,
           area: data.area || "",
           city: data.city || "",
@@ -70,12 +78,26 @@ export default function EditEventPage() {
           imageUrl: data.imageUrl || "",
           capacity: data.capacity,
         });
-      })
-      .catch((error: Error) =>
-        toast.error(error.message)
-      )
-      .finally(() => setLoading(false));
+      } catch (error) {
+        if (!cancelled) {
+          toast.error(
+            error instanceof Error
+              ? error.message
+              : "Unable to load event."
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
 
+    fetchEvent();
+
+    return () => {
+      cancelled = true;
+    };
   }, [params.id]);
 
   function update<K extends keyof CreateEventPayload>(
@@ -105,42 +127,44 @@ export default function EditEventPage() {
       !form.location?.trim() ||
       !form.date
     ) {
-      toast.error(
-        "Please complete all required fields."
-      );
+      toast.error("Please complete all required fields.");
       return;
     }
 
-    if (
-      new Date(form.date).getTime() <= Date.now()
-    ) {
-      toast.error(
-        "Choose a future date and time."
-      );
+    if (new Date(form.date).getTime() <= Date.now()) {
+      toast.error("Choose a future date and time.");
       return;
     }
 
     setSaving(true);
 
     try {
-      await api.updateEvent(params.id, {
-        ...form,
-        title: form.title.trim(),
-        description: form.description.trim(),
-        location: form.location.trim(),
-        date: new Date(form.date).toISOString(),
-        capacity: form.capacity
-          ? Number(form.capacity)
-          : null,
-      });
+      const token = await getTokenFromClient();
 
-      toast.success(
-        "Event updated successfully."
+      if (!token) {
+        toast.error("Please sign in again to continue.");
+        return;
+      }
+
+      await api.updateEvent(
+        params.id,
+        {
+          ...form,
+          title: form.title.trim(),
+          description: form.description.trim(),
+          location: form.location.trim(),
+          date: new Date(form.date).toISOString(),
+          capacity: form.capacity
+            ? Number(form.capacity)
+            : null,
+        },
+        token
       );
+
+      toast.success("Event updated successfully.");
 
       router.push("/manage-events");
       router.refresh();
-
     } catch (error) {
       toast.error(
         error instanceof Error
@@ -163,7 +187,6 @@ export default function EditEventPage() {
   if (!session?.user) {
     return (
       <div className="site-container py-24 text-center">
-
         <h1 className="text-3xl font-black">
           Sign in required
         </h1>
@@ -174,7 +197,6 @@ export default function EditEventPage() {
         >
           Sign in
         </Link>
-
       </div>
     );
   }
@@ -182,7 +204,6 @@ export default function EditEventPage() {
   if (!event || !form) {
     return (
       <div className="site-container py-24 text-center">
-
         <h1 className="text-3xl font-black">
           Event not found
         </h1>
@@ -193,17 +214,13 @@ export default function EditEventPage() {
         >
           Back to events
         </Link>
-
       </div>
     );
   }
 
-  if (
-    event.organizerEmail !== session.user.email
-  ) {
+  if (event.organizerEmail !== session.user.email) {
     return (
       <div className="site-container py-24 text-center">
-
         <h1 className="text-3xl font-black">
           You cannot edit this event
         </h1>
@@ -214,14 +231,12 @@ export default function EditEventPage() {
         >
           Back to your events
         </Link>
-
       </div>
     );
   }
 
   return (
     <section className="site-container max-w-3xl py-12">
-
       <Link
         href="/manage-events"
         className="inline-flex items-center gap-2 text-sm font-bold text-slate-500"
@@ -234,7 +249,6 @@ export default function EditEventPage() {
         onSubmit={submit}
         className="mt-7 rounded-[2rem] border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/5 dark:border-slate-800 dark:bg-slate-900 sm:p-9"
       >
-
         <p className="text-xs font-black uppercase tracking-[.2em] text-lime-800 dark:text-lime">
           Update your initiative
         </p>
@@ -244,7 +258,6 @@ export default function EditEventPage() {
         </h1>
 
         <div className="mt-7 space-y-5">
-
           <div>
             <label
               className="field-label"
@@ -286,7 +299,6 @@ export default function EditEventPage() {
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2">
-
             <div>
               <label
                 className="field-label"
@@ -322,7 +334,6 @@ export default function EditEventPage() {
                 }
               />
             </div>
-
           </div>
 
           <div>
@@ -345,7 +356,6 @@ export default function EditEventPage() {
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2">
-
             <div>
               <label
                 className="field-label"
@@ -393,7 +403,6 @@ export default function EditEventPage() {
                 }
               />
             </div>
-
           </div>
 
           <div>
@@ -414,20 +423,15 @@ export default function EditEventPage() {
               }
             />
           </div>
-
         </div>
 
         <button
           disabled={saving}
           className="button-lime mt-8 w-full disabled:opacity-60"
         >
-          {saving
-            ? "Saving..."
-            : "Save changes"}
-
+          {saving ? "Saving..." : "Save changes"}
           <Save size={17} />
         </button>
-
       </form>
     </section>
   );
