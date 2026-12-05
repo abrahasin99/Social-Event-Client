@@ -111,7 +111,7 @@ export function Navbar() {
             <>
               {/* Profile dropdown */}
 
-              <div className="relative">
+              <div title={user.name || "User"} className="relative">
                 <button
                   type="button"
                   onClick={() => setProfileOpen(!profileOpen)}
@@ -121,11 +121,6 @@ export function Navbar() {
                   <span className="h-8 w-8 shrink-0 overflow-hidden rounded-full">
                     {avatar}
                   </span>
-
-                  <span className="max-w-28 truncate text-sm font-semibold">
-                    {user.name}
-                  </span>
-
                   <ChevronDown size={15} />
                 </button>
 
